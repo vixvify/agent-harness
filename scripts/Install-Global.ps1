@@ -4,173 +4,177 @@ param(
     [string]$CodexHome = $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }),
     [string]$UserSkillsRoot = (Join-Path $HOME '.agents/skills'),
     [string]$CodexCommand = 'codex',
-    [switch]$SkipConfig
+    [switch]$SkipConfig,
+    [switch]$Update,
+    [ValidatePattern('^\d{8}-\d{6}-[a-f0-9]{8}$')][string]$RollbackRun
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$CodexHome = [IO.Path]::GetFullPath($CodexHome)
-$UserSkillsRoot = [IO.Path]::GetFullPath($UserSkillsRoot)
+$CodexHome = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CodexHome))
+$UserSkillsRoot = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($UserSkillsRoot))
 $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
-$cli = (Get-Command $CodexCommand -CommandType Application,ExternalScript -ErrorAction Stop).Source
-$config = Join-Path $CodexHome 'config.toml'
-$backup = Join-Path $CodexHome ('harness-backups/' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8))
+$stateId = 'codex/harness-state.json'
 $queue = New-Object 'System.Collections.Generic.List[object]'
-$applied = New-Object 'System.Collections.Generic.List[object]'
-$notes = New-Object 'System.Collections.Generic.List[string]'
+$baseline = @{}
+$newBaseline = @{}
+$conflicts = New-Object 'System.Collections.Generic.List[string]'
+. (Join-Path $PSScriptRoot 'Global-Transaction.ps1')
 
-function Assert-SafePath([string]$Path) {
-    $part = $Path
-    while ($part) {
-        if (Test-Path -LiteralPath $part) {
-            if ((Get-Item -LiteralPath $part -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                throw "Refusing a symlink or junction: $part"
-            }
+function Read-State {
+    $path = Resolve-Target $stateId
+    if (!(Test-Path -LiteralPath $path)) { return }
+    $state = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($state.version -ne 1 -or $state.skillsRoot -ne $UserSkillsRoot -or $null -eq $state.hashes) {
+        throw 'Unrecognized harness-state.json or a different skills root. Review the selected roots before changing files.'
+    }
+    foreach ($property in $state.hashes.PSObject.Properties) {
+        if ($property.Value -notmatch '^[A-Fa-f0-9]{64}$') { throw 'Invalid hash in harness-state.json.' }
+        $baseline[$property.Name] = $property.Value
+        $newBaseline[$property.Name] = $property.Value
+    }
+}
+
+function Report-Conflict([string]$Id, [string]$Reason) {
+    $conflicts.Add($Id)
+    Write-Warning "Conflict: $Id ($Reason). Preserved."
+}
+
+# Compare only owned bytes (the marked block for instructions, the whole file for payloads).
+function Compare-Owned([string]$Id, [string]$Local, [string]$Incoming) {
+    if ($Incoming -eq $Local) {
+        $newBaseline[$Id] = $Incoming
+        return $false
+    }
+    if ($baseline.ContainsKey($Id)) {
+        if ($baseline[$Id] -ne $Local) { Report-Conflict $Id 'local edit or deletion'; return $false }
+        if (!$Update) { Write-Host "Update available: $Id (use -Update)"; return $false }
+    } elseif ($Local) { Report-Conflict $Id 'different existing content with no baseline'; return $false }
+    $newBaseline[$Id] = $Incoming
+    return $true
+}
+
+function Plan-Policy {
+    $override = Resolve-Target 'codex/AGENTS.override.md'
+    $id = if ((Read-Text $override).Trim()) { 'codex/AGENTS.override.md' } else { 'codex/AGENTS.md' }
+    $path = Resolve-Target $id
+    $local = Read-Text $path
+    $original = Get-TextHashIfPresent $path $local
+    $start = '<!-- agent-harness:begin -->'
+    $end = '<!-- agent-harness:end -->'
+    $body = (Read-Text (Join-Path $root 'global/AGENTS.md')).TrimStart([char]0xFEFF).TrimEnd()
+    if (!$body -or $body.Contains($start) -or $body.Contains($end)) { throw 'Expected a nonempty global policy without harness markers.' }
+    $block = "$start`r`n$body`r`n$end"
+    $a = $local.IndexOf($start, [StringComparison]::Ordinal)
+    $b = $local.IndexOf($end, [StringComparison]::Ordinal)
+    if ($a -eq -1 -and $b -eq -1) {
+        $old = ''
+        $merged = "$local`r`n`r`n$block`r`n"
+    } elseif ($a -lt 0 -or $b -lt $a -or $a -ne $local.LastIndexOf($start,[StringComparison]::Ordinal) -or $b -ne $local.LastIndexOf($end,[StringComparison]::Ordinal)) {
+        throw 'Incomplete, repeated or out-of-order harness markers. Review the active policy before continuing.'
+    } else {
+        $suffix = $b + $end.Length
+        $old = Get-BytesHash ($utf8.GetBytes($local.Substring($a, $suffix - $a)))
+        $merged = $local.Substring(0,$a) + $block + $local.Substring($suffix)
+    }
+    if (Compare-Owned $id $old (Get-BytesHash ($utf8.GetBytes($block)))) {
+        Add-PlannedChange $id $original ($utf8.GetBytes($merged))
+    }
+}
+
+function Plan-Payload([IO.FileInfo]$Source, [string]$Id) {
+    Assert-SafePath $Source.FullName
+    $target = Resolve-Target $Id
+    if (Test-Path -LiteralPath $target -PathType Container) { Report-Conflict $Id 'target is a directory'; return }
+    $original = Get-CurrentHash $target
+    $bytes = [IO.File]::ReadAllBytes($Source.FullName)
+    if (Compare-Owned $Id $original (Get-BytesHash $bytes)) { Add-PlannedChange $Id $original $bytes }
+}
+
+function Plan-Install {
+    Read-State
+    Plan-Policy
+    foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $root 'global/skills') -Directory) {
+        Assert-SafePath $dir.FullName
+        if (Test-Path -LiteralPath (Join-Path $CodexHome ('skills/' + $dir.Name))) {
+            Write-Host "Legacy skill folder preserved: $($dir.Name)"
+            continue
         }
-        $parent = Split-Path -Path $part -Parent
-        if (!$parent -or $parent -eq $part) { break }
-        $part = $parent
+        foreach ($file in Get-ChildItem -LiteralPath $dir.FullName -File -Force -Recurse) {
+            $relative = $file.FullName.Substring($dir.FullName.Length + 1).Replace('\','/')
+            Plan-Payload $file "skills/$($dir.Name)/$relative"
+        }
     }
-}
-function Read-Utf8([string]$Path) {
-    if (!(Test-Path -LiteralPath $Path)) { return '' }
-    if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Expected a file: $Path" }
-    $bytes = [IO.File]::ReadAllBytes($Path)
-    $value = $utf8.GetString($bytes)
-    if ($value.IndexOf([char]0) -ge 0) { throw "Expected UTF-8 text: $Path" }
-    return $value.TrimStart([char]0xFEFF)
-}
-function Add-Change([string]$Target, [string]$Id, [byte[]]$Bytes) {
-    Assert-SafePath $Target
-    $exists = Test-Path -LiteralPath $Target -PathType Leaf
-    if ((Test-Path -LiteralPath $Target) -and !$exists) { throw "Expected a file: $Target" }
-    $old = if ($exists) { (Get-FileHash -LiteralPath $Target -Algorithm SHA256).Hash } else { $null }
-    $queue.Add([pscustomobject]@{ Target = $Target; Id = $Id; Bytes = $Bytes; OldHash = $old })
-}
-function Add-Suffix([string]$Target, [string]$Id, [string]$Suffix) {
-    [byte[]]$existing = @()
-    if (Test-Path -LiteralPath $Target -PathType Leaf) { $existing = [IO.File]::ReadAllBytes($Target) }
-    [byte[]]$bytes = $existing + $utf8.GetBytes($Suffix)
-    Add-Change $Target $Id $bytes
-}
-function Add-Payload([IO.FileInfo]$File, [string]$Target, [string]$Id) {
-    Assert-SafePath $Target
-    if (Test-Path -LiteralPath $Target) {
-        if ((Test-Path -LiteralPath $Target -PathType Leaf) -and
-            (Get-FileHash -LiteralPath $Target -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $File.FullName -Algorithm SHA256).Hash) {
-            $notes.Add("Already installed: $Id")
-        } else { $notes.Add("Preserved existing file; needs manual reconciliation: $Id") }
-        return
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root 'global/agents') -Filter '*.toml' -File) {
+        Plan-Payload $file ('codex/agents/' + $file.Name)
     }
-    Add-Change $Target $Id ([IO.File]::ReadAllBytes($File.FullName))
-}
-function Confirm-Config {
-    # Do not show native output: an existing config error could include a private value.
-    $previous = $env:CODEX_HOME
-    try {
-        $env:CODEX_HOME = $CodexHome
-        Push-Location ([IO.Path]::GetTempPath())
-        try {
-            $oldPreference = $ErrorActionPreference
-            $ErrorActionPreference = 'Continue'
-            & $cli features list *> $null
-            $result = $LASTEXITCODE
-            $ErrorActionPreference = $oldPreference
-            if ($result -ne 0) { throw 'Codex features list did not accept the selected configuration. No private output was printed.' }
-        } finally { Pop-Location }
-    } finally { $env:CODEX_HOME = $previous }
+    $id = 'codex/config.toml'
+    if (!$SkipConfig -and !$baseline.ContainsKey($id)) {
+        $path = Resolve-Target $id
+        $prior = Read-Text $path
+        if ($prior -match '(?i)\bagents\b') { Write-Host 'Existing agent configuration preserved.' }
+        else {
+            $fragment = (Read-Text (Join-Path $root 'config/agent-limits.toml.example')).TrimEnd()
+            if (!$fragment) { throw 'Missing agent limits fragment.' }
+            $bytes = $utf8.GetBytes("$prior`r`n`r`n$fragment`r`n")
+            Add-PlannedChange $id (Get-TextHashIfPresent $path $prior) $bytes
+            $newBaseline[$id] = Get-BytesHash $bytes
+        }
+    }
+    $hashes = [ordered]@{}
+    foreach ($key in ($newBaseline.Keys | Sort-Object)) { $hashes[$key] = $newBaseline[$key] }
+    $state = [ordered]@{version=1; skillsRoot=$UserSkillsRoot; hashes=$hashes}
+    $stateBytes = $utf8.GetBytes(($state | ConvertTo-Json -Depth 4))
+    $oldState = Get-CurrentHash (Resolve-Target $stateId)
+    if ((Get-BytesHash $stateBytes) -ne $oldState) { Add-PlannedChange $stateId $oldState $stateBytes }
 }
 
+function Plan-Rollback {
+    $source = Join-Path $CodexHome "harness-backups/$RollbackRun"
+    $receiptPath = Join-Path $source 'receipt.json'
+    Assert-SafePath $receiptPath
+    $receipt = Get-Content -LiteralPath $receiptPath -Encoding UTF8 -Raw | ConvertFrom-Json
+    if ($receipt.version -ne 1 -or $receipt.skillsRoot -ne $UserSkillsRoot -or $receipt.codexHome -ne $CodexHome -or !$receipt.files) {
+        throw 'The backup receipt does not identify this installation.'
+    }
+    foreach ($entry in $receipt.files) {
+        $path = Resolve-Target $entry.id
+        foreach ($hash in @($entry.before, $entry.after)) {
+            if ($null -ne $hash -and $hash -cnotmatch '^[0-9A-F]{64}$') { throw 'Invalid backup hash.' }
+        }
+        $current = Get-CurrentHash $path
+        if ($current -eq $entry.before) { continue }
+        if ($current -ne $entry.after) { throw "Rollback conflict: $($entry.id) changed since this run. Nothing applied." }
+        $bytes = $null
+        if ($entry.before) {
+            $saved = Join-Path $source $entry.id
+            Assert-SafePath $saved
+            $bytes = [IO.File]::ReadAllBytes($saved)
+            if ((Get-BytesHash $bytes) -ne $entry.before) { throw "Backup verification failed: $($entry.id)" }
+        }
+        Add-PlannedChange $entry.id $current $bytes
+    }
+}
+
+if ($RollbackRun -and ($Update -or $SkipConfig)) { throw 'Use -RollbackRun without -Update or -SkipConfig.' }
 Assert-SafePath $CodexHome
 Assert-SafePath $UserSkillsRoot
-Assert-SafePath $config
-Assert-SafePath $backup
-$version = & $cli --version
-if ($LASTEXITCODE -ne 0 -or !$version) { throw 'Could not identify the installed Codex CLI.' }
-Write-Host "Codex: $version"
-$override = Join-Path $CodexHome 'AGENTS.override.md'
-$global = Join-Path $CodexHome 'AGENTS.md'
-foreach ($policy in @($override,$global)) { Assert-SafePath $policy }
-$instructions = if ((Read-Utf8 $override).Trim()) { $override } else { $global }
-$prior = Read-Utf8 $instructions
-$start = '<!-- agent-harness:begin -->'
-$end = '<!-- agent-harness:end -->'
-if (!$prior.Contains($start) -and !$prior.Contains($end)) {
-    $body = Read-Utf8 (Join-Path $root 'global/AGENTS.md')
-    if (!$body.Trim()) { throw 'Global AGENTS.md payload is missing or empty.' }
-    # Existing instruction files keep their original bytes and precedence.
-    Add-Suffix $instructions ('codex/' + (Split-Path $instructions -Leaf)) ("`r`n`r`n$start`r`n" + $body.TrimEnd() + "`r`n$end`r`n")
-} elseif (!$prior.Contains($start) -or !$prior.Contains($end)) {
-    throw 'Incomplete harness instruction block; inspect the active file before continuing.'
-} else { $notes.Add('Existing harness policy block preserved; reconcile manually when updating.') }
-
-foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $root 'global/skills') -Directory) {
-    $skillDirectory = Join-Path $UserSkillsRoot $dir.Name
-    $legacyDirectory = Join-Path $CodexHome ('skills/' + $dir.Name)
-    if (Test-Path -LiteralPath $legacyDirectory) {
-        $notes.Add("Legacy skill folder already exists; skipped to avoid duplicates: $($dir.Name)")
-        continue
-    }
-    foreach ($file in Get-ChildItem -LiteralPath $dir.FullName -File -Force -Recurse) {
-        $relative = $file.FullName.Substring($dir.FullName.Length + 1)
-        Add-Payload $file (Join-Path $skillDirectory $relative) "skills/$($dir.Name)/$relative"
-    }
-}
-foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root 'global/agents') -Filter '*.toml' -File) {
-    Add-Payload $file (Join-Path $CodexHome ('agents/' + $file.Name)) ('codex/agents/' + $file.Name)
-}
-
-if (!$SkipConfig) {
-    $configContent = Read-Utf8 $config
-    if ($configContent -match '(?i)\bagents\b') {
-        $notes.Add('Existing config may already define agents. Preserved it; review config/agent-limits.toml.example manually.')
-    } else {
-        $fragment = Read-Utf8 (Join-Path $root 'config/agent-limits.toml.example')
-        Add-Suffix $config 'codex/config.toml' ("`r`n`r`n" + $fragment.TrimEnd() + "`r`n")
-    }
-}
-foreach ($n in $notes) { Write-Host $n }
-if ($queue.Count -eq 0) { Write-Host 'No file changes are needed.'; return }
-$queue | ForEach-Object { Write-Host "Planned: $($_.Target)" }
-if (!$PSCmdlet.ShouldProcess("$CodexHome and $UserSkillsRoot", "Apply $($queue.Count) changes after backup")) { return }
-
-Confirm-Config
+$cli = (Get-Command $CodexCommand -CommandType Application,ExternalScript -ErrorAction Stop | Select-Object -First 1).Source
+# Lock both roots while reading ownership state and writing. A preview needs no files or CLI side effects.
+$locks = @()
 try {
-    foreach ($item in $queue) {
-        $present = Test-Path -LiteralPath $item.Target -PathType Leaf
-        if ($present) {
-            $hash = (Get-FileHash -LiteralPath $item.Target -Algorithm SHA256).Hash
-            if ($hash -ne $item.OldHash) { throw "File changed during setup: $($item.Target)" }
-            $saved = Join-Path $backup $item.Id
-            [void][IO.Directory]::CreateDirectory((Split-Path -Path $saved -Parent))
-            Copy-Item -LiteralPath $item.Target -Destination $saved
-            if ((Get-FileHash -LiteralPath $saved -Algorithm SHA256).Hash -ne $hash) { throw "Backup verification failed: $($item.Id)" }
-        } elseif ($item.OldHash) { throw "File disappeared during setup: $($item.Target)" }
+    foreach ($lockRoot in @($CodexHome,$UserSkillsRoot) | Sort-Object -Unique) {
+        $lockHash = Get-BytesHash ($utf8.GetBytes($lockRoot.TrimEnd('\','/').ToUpperInvariant()))
+        $mutex = New-Object Threading.Mutex($false, ('AgentHarness-' + $lockHash))
+        try { $acquired = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $acquired = $true }
+        if (!$acquired) { $mutex.Dispose(); throw 'Another harness command is using the selected roots. Retry after it finishes.' }
+        $locks += $mutex
     }
-    foreach ($item in $queue) {
-        Assert-SafePath $item.Target
-        $actual = if (Test-Path -LiteralPath $item.Target -PathType Leaf) { (Get-FileHash -LiteralPath $item.Target -Algorithm SHA256).Hash } else { $null }
-        if ($actual -ne $item.OldHash) { throw "File changed after backup: $($item.Target)" }
-        [void][IO.Directory]::CreateDirectory((Split-Path -Path $item.Target -Parent))
-        $temp = $item.Target + '.harness-tmp-' + [Guid]::NewGuid().ToString('N')
-        try {
-            [IO.File]::WriteAllBytes($temp, $item.Bytes)
-            if ($item.OldHash) { [IO.File]::Replace($temp, $item.Target, [NullString]::Value) }
-            else { [IO.File]::Move($temp, $item.Target) }
-            $applied.Add($item)
-        } finally { if (Test-Path -LiteralPath $temp -PathType Leaf) { Remove-Item -LiteralPath $temp } }
-    }
-    Confirm-Config
-} catch {
-    $failure = $_
-    for ($i = $applied.Count - 1; $i -ge 0; $i--) {
-        $item = $applied[$i]
-        try {
-            if ($item.OldHash) { Copy-Item -LiteralPath (Join-Path $backup $item.Id) -Destination $item.Target -Force }
-            else { Remove-Item -LiteralPath $item.Target }
-        } catch { Write-Warning "Manual rollback required for $($item.Target). Backup location: $backup" }
-    }
-    throw $failure
+    if ($RollbackRun) { Plan-Rollback } else { Plan-Install }
+    if (!$queue.Count) { Write-Host 'No file changes are needed.'; return }
+    foreach ($item in $queue) { Write-Host "Planned: $($item.Target)" }
+    if (!$PSCmdlet.ShouldProcess("$CodexHome and $UserSkillsRoot", "Apply $($queue.Count) changes after verified backup")) { return }
+    Invoke-Transaction
+} finally {
+    foreach ($mutex in $locks) { $mutex.ReleaseMutex(); $mutex.Dispose() }
 }
-if (Test-Path -LiteralPath $backup) { Write-Host "Local backup: $backup (do not share or commit)" }
-Write-Host "Applied $($applied.Count) file changes; Codex accepted the configuration. Restart Codex for discovery."

@@ -16,14 +16,18 @@ For concurrent work, document cancellation, channel close ownership and the sign
 
 Record the package selector and build tags from CI. Use an integration check for a database invariant, and a race-enabled test when relevant and supported. Note which cases ordinary package tests skip.
 
-## What to retain after adoption
+## Choose documentation by task
 
-Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+Open the row relevant to the change and follow its evidence into source. During adoption, point these routes at the project's existing pages where they already serve the same purpose. Omit inapplicable topics.
 
-Keep the topic pages that apply and remove links to pages you omit.
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Testing](docs/TESTING.md)
-- [Database](docs/DATABASE.md)
-- [API and interfaces](docs/API.md)
-- [Deployment](docs/DEPLOYMENT.md)
+| Task | Start here |
+| --- | --- |
+| Understand a business rule, lifecycle or rejected transition | `docs/DOMAIN.md` |
+| Set up local dependencies, environment or run commands | `docs/DEVELOPMENT.md` |
+| Diagnose a known failure or verify a recovery | `docs/TROUBLESHOOTING.md` |
+| Record a consequential design choice | `docs/decisions/ADR-TEMPLATE.md` and existing decisions |
+| Trace a request or job and locate the module that owns a change | [Architecture](docs/ARCHITECTURE.md) |
+| Select fixtures and checks that exercise the changed behavior | [Testing](docs/TESTING.md) |
+| Change a query, transaction, schema or migration | [Database](docs/DATABASE.md) |
+| Change an externally callable route, command or package interface | [API and interfaces](docs/API.md) |
+| Change an artifact, runtime configuration or rollout sequence | [Deployment](docs/DEPLOYMENT.md) |

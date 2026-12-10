@@ -5,6 +5,8 @@ description: "Assess comparability of ML results, split isolation and parity bet
 
 # ML evaluation check
 
+Use this read-only audit when existing results support a comparison or deployment claim. For planning or running a new candidate, use [ML experiment workflow](../ml-experiment-workflow/SKILL.md).
+
 Identify the experiment revision, data and split manifests, grouping unit, model artifact, preprocessing and metric implementation. Record the denominator, aggregation, decision threshold and where checkpoint or threshold selection occurred.
 
 Compare baseline and candidate on those dimensions before interpreting a score delta. A changed split or a switch from per-example to per-subject averaging can change the reported metric even with identical predictions. Describe which comparison is supported and which would require a matched evaluation.

@@ -2,7 +2,8 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)][ValidateSet('base','nextjs','nestjs','express','go','python','ml-ai','fullstack-monorepo')][string]$Stack,
-    [Parameter(Mandatory)][string]$Destination
+    [Parameter(Mandatory)][string]$Destination,
+    [switch]$IncludeWebAuth
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -26,16 +27,31 @@ if (Test-Path -LiteralPath $target) {
         throw "Use a new or empty staging directory. Existing projects are never overwritten: $target"
     }
 }
-$files = @(Get-ChildItem -LiteralPath $source -File -Force -Recurse)
-if (!$files -or !(Test-Path -LiteralPath (Join-Path $source 'AGENTS.md') -PathType Leaf)) {
+if (!(Test-Path -LiteralPath (Join-Path $source 'AGENTS.md') -PathType Leaf)) {
     throw "Incomplete template: $Stack"
+}
+$layers = @(
+    @{ Root = $source; Prefix = '' }
+    @{ Root = Join-Path $base 'shared/docs'; Prefix = 'docs' }
+)
+if ($IncludeWebAuth -or $Stack -in @('nextjs', 'nestjs', 'express', 'fullstack-monorepo')) {
+    $layers += @{ Root = Join-Path $base 'shared/web'; Prefix = '' }
+}
+# Discover collisions across all layers before creating the destination.
+$files = @{}
+foreach ($layer in $layers) {
+    foreach ($file in Get-ChildItem -LiteralPath $layer.Root -File -Force -Recurse) {
+        $relative = $file.FullName.Substring($layer.Root.Length + 1)
+        if ($layer.Prefix) { $relative = Join-Path $layer.Prefix $relative }
+        if ($files.ContainsKey($relative)) { throw "Conflicting template sources for $relative" }
+        $files[$relative] = $file.FullName
+    }
 }
 if (!$PSCmdlet.ShouldProcess($target, "Stage $Stack ($($files.Count) files)")) { return }
 [void][IO.Directory]::CreateDirectory($target)
-foreach ($file in $files) {
-    $relative = $file.FullName.Substring($source.Length + 1)
+foreach ($relative in ($files.Keys | Sort-Object)) {
     $out = Join-Path $target $relative
     [void][IO.Directory]::CreateDirectory((Split-Path -Path $out -Parent))
-    [IO.File]::Copy($file.FullName, $out, $false)
+    [IO.File]::Copy($files[$relative], $out, $false)
 }
 Write-Host "Staged $Stack at $target. Review and ground the template before adopting it."

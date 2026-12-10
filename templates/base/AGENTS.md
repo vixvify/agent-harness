@@ -16,12 +16,16 @@ Build a command map from the checked-in build definition. Include initial setup,
 
 When changing a shared helper, inspect its real consumers first. A helper used by both a command and a worker may have different error-handling obligations at each boundary.
 
-## What to retain after adoption
+## Choose documentation by task
 
-Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+Open the row relevant to the change and follow its evidence into source. During adoption, point these routes at the project's existing pages where they already serve the same purpose. Omit inapplicable topics.
 
-Keep the topic pages that apply and remove links to pages you omit.
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Testing](docs/TESTING.md)
-- [Security](docs/SECURITY.md)
+| Task | Start here |
+| --- | --- |
+| Understand a business rule, lifecycle or rejected transition | `docs/DOMAIN.md` |
+| Set up local dependencies, environment or run commands | `docs/DEVELOPMENT.md` |
+| Diagnose a known failure or verify a recovery | `docs/TROUBLESHOOTING.md` |
+| Record a consequential design choice | `docs/decisions/ADR-TEMPLATE.md` and existing decisions |
+| Trace a request or job and locate the module that owns a change | [Architecture](docs/ARCHITECTURE.md) |
+| Select fixtures and checks that exercise the changed behavior | [Testing](docs/TESTING.md) |
+| Change identity, permissions or sensitive data handling | [Security](docs/SECURITY.md) |

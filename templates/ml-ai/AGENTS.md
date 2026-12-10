@@ -16,15 +16,23 @@ Record the grouping unit and which data selected thresholds or checkpoints. Comp
 
 List the fast test path separately from checks requiring weights, GPU, data access or a provider. Record unmeasured limitations and the exact comparison a score supports. Downloads or provider calls need their own authorization.
 
-## What to retain after adoption
+## Choose documentation by task
 
-Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+Open the row relevant to the change and follow its evidence into source. During adoption, point these routes at the project's existing pages where they already serve the same purpose. Omit inapplicable topics.
 
-Use [ML evaluation check](.agents/skills/ml-evaluation-check/SKILL.md) for baseline comparisons and serving parity. The optional [evaluation auditor](.codex/agents/ml-evaluation-auditor.toml) describes a read-only role for an authorized independent review.
+| Task | Start here |
+| --- | --- |
+| Understand a business rule, lifecycle or rejected transition | `docs/DOMAIN.md` |
+| Set up local dependencies, environment or run commands | `docs/DEVELOPMENT.md` |
+| Diagnose a known failure or verify a recovery | `docs/TROUBLESHOOTING.md` |
+| Record a consequential design choice | `docs/decisions/ADR-TEMPLATE.md` and existing decisions |
+| Trace a request or job and locate the module that owns a change | [Architecture](docs/ARCHITECTURE.md) |
+| Select fixtures and checks that exercise the changed behavior | [Testing](docs/TESTING.md) |
+| Change identity, permissions or sensitive data handling | [Security](docs/SECURITY.md) |
+| Change an artifact, runtime configuration or rollout sequence | [Deployment](docs/DEPLOYMENT.md) |
+| Review ingestion, labels, splits or a resumed import | [Dataset record](docs/DATASET.md) and the `data-pipeline-review` skill |
+| Plan or compare training runs | [Experiment ledger](docs/EXPERIMENTS.md) and `ml-experiment-workflow` |
+| Change loading, preprocessing or inference behavior | [Model contract](docs/MODEL.md) |
+| Evaluate retrieval, ranking or grounded answers | [Retrieval pipeline](docs/RAG.md) and `rag-evaluation` |
 
-Keep the topic pages that apply and remove links to pages you omit.
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Testing](docs/TESTING.md)
-- [Security](docs/SECURITY.md)
-- [Deployment](docs/DEPLOYMENT.md)
+For assigned implementation work use [ml-engineer](.codex/agents/ml-engineer.toml). For an independent read-only assessment use [ml-evaluation-auditor](.codex/agents/ml-evaluation-auditor.toml). Use [ml-evaluation-check](.agents/skills/ml-evaluation-check/SKILL.md) when assessing already recorded scores or serving parity.
