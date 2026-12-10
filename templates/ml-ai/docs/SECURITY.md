@@ -1,16 +1,13 @@
 # Security
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Name the data being protected, which identities can access it and the code that makes the decision. Cite the enforcement point and a benign test of allowed and expected-denied behavior. Record sensitive configuration by key name and source only.
 
-- Document sensitive data classes, trust boundaries, authorization owners and secret-reference locations without values.
-- Trace normal access and expected-denial behavior using source and existing defensive tests. Note unknown controls without speculative attack procedures.
-- Record data retention and external transfer assumptions only if verified. Keep disclosure destinations and production access out of scope unless separately approved.
-- Record dataset access, consent/licensing and provider boundaries; never add patient data or model secrets to this template.
+## Tracking data and artifact access
 
-## Verified project facts
+Trace a representative data class through ingestion, preprocessing, artifacts, logs and any provider boundary. Cite the source for permitted use, retention and export scope. Use synthetic records for examples.
 
-Not recorded yet.
+For external inference, record the allowed fields and who authorizes transfer. For local weights, identify provenance and approved storage. Leave consent or licensing unresolved if no supporting record exists.
 
-## Open questions and validation
+## Control record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `asset or action | permitted actor | enforcing component | test evidence | unverified dependency`. Cite a file and symbol or an observed local check for each material claim. Describe retention or data transfer only when supported by code or policy. Keep secrets and real user records out of examples, logs and fixtures. If enforcement belongs to another service, identify the assumption and its owner.

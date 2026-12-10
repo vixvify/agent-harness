@@ -1,15 +1,13 @@
 # Deployment
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Trace the checked-in release definition from build input to runtime entry point. Record the artifact identity, environment key names, dependency ordering, readiness signal and owner of rollback. Label stages that live outside the repository as unverified.
 
-- Describe the observed build artifact, runtime, health/readiness checks, and release pipeline with source links.
-- Record required environment key names without values, plus release ordering, migration dependencies and rollback criteria.
-- Distinguish documented local verification from live deployment. No deploy, publish, or credential steps without separate authorization.
+## Identifying the binary
 
-## Verified project facts
+Read module or workspace configuration, CI build flags, target package, build tags and any CGO or platform dependencies. Record the actual binary and runtime files copied into the release artifact.
 
-Not recorded yet.
+Check startup configuration and termination handling. For a worker, explain how shutdown stops new work and handles in-flight tasks before a previous binary can resume.
 
-## Open questions and validation
+## Release record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `artifact and build source → runtime configuration → readiness observation → recovery action`. Cite a file and symbol or an observed local check for each material claim. Record a local build or smoke check separately from a deployed result. Document what requires operator access and whether persistent state remains compatible after reverting the artifact.

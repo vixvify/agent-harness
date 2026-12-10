@@ -1,15 +1,13 @@
 # Database
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Identify the engine and version evidence, migration directory, schema owner and a representative reader and writer. Name environment keys only. If the project has no persistent store, omit this page and its link.
 
-- State whether persistent storage exists, with engine/version source, schema/migration owners, and query/transaction entry points.
-- Record constraints, indexes, lifecycle and transaction invariants with source references. Document schema compatibility and migration/rollback assumptions.
-- Use only authorized disposable databases for testing migrations. Record name of configuration keys, not values or connection strings.
+## Coordinating readers and writers
 
-## Verified project facts
+Identify the package that owns migrations and all services, jobs or generators that read the affected schema. Map which versions may run concurrently during deployment and which component applies a data backfill.
 
-Not recorded yet.
+For a column rename, document the compatibility period for old readers and writers, how backfill completion is observed and when removal becomes safe. Rehearse transitions on disposable data.
 
-## Open questions and validation
+## Invariant to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `operation | constraint or transaction owner | old-data behavior | evidence`. Cite a file and symbol or an observed local check for each material claim. For schema changes, record the supported application/schema combinations, backfill order and first irreversible step. Verify migrations only on an authorized disposable database with synthetic data.

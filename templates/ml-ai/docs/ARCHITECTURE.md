@@ -1,16 +1,13 @@
 # Architecture
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Keep a map of one production path a contributor can follow from entry point to result. Anchor each step to a repository-relative file and symbol. Identify where state changes, who owns the invariant and how a failure reaches the caller.
 
-- Map executable entry points, components, owners and deployment boundaries. Cite concrete paths and symbols.
-- Trace one representative request, command, or job through its callers, data changes, and failure paths.
-- Record core invariants and decisions. Distinguish current implementation, accepted decisions, and proposed changes.
-- Capture preprocessing, dataset lineage, grouping unit, split roles, artifact identity and inference parity. Separate offline training from online serving.
+## Separating offline and online paths
 
-## Verified project facts
+Trace approved data provenance, split membership, fit-time transforms, training, artifact registration and evaluation. Trace inference separately from incoming input through the deployed preprocessor and model or provider adapter. For an AI app without training, start at the request and its retrieval or prompt inputs.
 
-Not recorded yet.
+Identify the versioned pair that must travel together, such as label map and checkpoint. Record where parity is checked using a synthetic input and which components remain external.
 
-## Open questions and validation
+## Trace to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `entry point → boundary → state owner → visible result`. Cite a file and symbol or an observed local check for each material claim. Link the test that traverses this path. Mark a design decision as proposed until its implementation or accepted decision record exists.

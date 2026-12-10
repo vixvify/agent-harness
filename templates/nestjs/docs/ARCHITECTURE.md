@@ -1,16 +1,13 @@
 # Architecture
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Keep a map of one production path a contributor can follow from entry point to result. Anchor each step to a repository-relative file and symbol. Identify where state changes, who owns the invariant and how a failure reaches the caller.
 
-- Map executable entry points, components, owners and deployment boundaries. Cite concrete paths and symbols.
-- Trace one representative request, command, or job through its callers, data changes, and failure paths.
-- Record core invariants and decisions. Distinguish current implementation, accepted decisions, and proposed changes.
-- Include module owners, injected provider boundaries, and the real bootstrap path used by test and runtime.
+## Resolving an injected dependency
 
-## Verified project facts
+Start at the bootstrap function and root module. Follow a controller method into its injected provider, token binding and persistence adapter. Identify module imports/exports and the scope of the provider instance when it owns state.
 
-Not recorded yet.
+Locate global pipes, guards, interceptors and filters registered during bootstrap. Record where one accepted request and one rejected request stop in that chain.
 
-## Open questions and validation
+## Trace to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `entry point → boundary → state owner → visible result`. Cite a file and symbol or an observed local check for each material claim. Link the test that traverses this path. Mark a design decision as proposed until its implementation or accepted decision record exists.

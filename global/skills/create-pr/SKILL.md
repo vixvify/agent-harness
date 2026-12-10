@@ -1,10 +1,14 @@
 ---
 name: create-pr
-description: "Prepare a review-ready pull request summary and checklist; publish only when separately authorized."
+description: "Prepare a pull request title, description and verification summary from the intended branch comparison."
 ---
 
-# Create Pr
+# Create PR
 
-1. Confirm target base and intended scope with a read-only diff and status. Do not stage unrelated files or expose sensitive output.
-2. Draft the title, rationale, change summary, checks with actual results, risks, and rollback notes when relevant.
-3. Default to a local draft or chat text. Commit, push, open or modify a PR only with explicit authorization for those separate operations and their target.
+Identify the target repository, base and head. Inspect status, commits and the merge-base diff. Separate local uncommitted work from changes already present on the branch. If a needed change exists only locally, say so before describing what reviewers will receive.
+
+Write the title around the observable change. In the body, explain why it is needed, how the affected path behaves, and any compatibility, deployment order or irreversible migration that matters to reviewers. Include the exact checks run and their results. Treat skipped checks and pending CI as separate states.
+
+Cross-check the draft against the final diff. Exclude unrelated working-tree files, private diagnostics and unsupported claims. Keep the draft in chat or the requested local artifact for a preparation-only task.
+
+When explicitly authorized to publish, use the specified target, verify the head contains the intended commits and check for an existing PR for that branch before creating another. Default to a draft PR unless the user requests ready-for-review. Report its URL after confirmation from the service.

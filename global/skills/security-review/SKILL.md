@@ -1,10 +1,14 @@
 ---
 name: security-review
-description: "Perform defensive source or configuration review of authorized code. No exploits, attack execution, or vulnerability reproduction."
+description: "Review authorization, data handling and other security controls in authorized source and configuration using defensive static analysis."
 ---
 
 # Security Review
 
-1. Identify the specified scope and map trust boundaries from code. Review authentication, authorization, tenant isolation, input handling, secrets, dependency posture, and sensitive logging where relevant.
-2. Use static evidence and benign checks that assert protections only. Never produce exploitation steps, payloads, intrusion instructions, or offensive automation. Do not access credentials or send data to external tools.
-3. Report affected location, violated security invariant, confidence, impact, and a practical mitigation. Distinguish missing evidence from an actual finding.
+Start from a specific asset and expected rule, such as a tenant being allowed to read its own records. Locate the entry point, identity source, place where access is enforced and data returned or logged. Trace the same rule through background and alternate callers when present.
+
+Follow control ownership. Authentication may identify an actor while a repository query enforces record scope. Look for both and inspect ordinary allow/deny tests before describing a missing check. For configuration, cite keys and the code that consumes them without reading or printing credential values.
+
+Use static evidence and existing benign tests that assert protection on synthetic fixtures. Keep live probing, exploit development, vulnerability reproduction and external submission outside this workflow.
+
+For each supported issue, record the source location, expected protection, evidence of the gap, affected data or action, confidence and a practical fix with a defensive verification criterion. Mark an external control as unverified when its implementation is unavailable.

@@ -1,26 +1,27 @@
-# Project instructions: Next.js
+# Project instructions for Next.js
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for a Next.js project. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Read the package manifest, lockfile, Next config, router roots, and CI workflow. Identify the installed Next.js version and actual routing style before using framework features.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+Locate the Next.js dependency and lockfile, active router roots and runtime configuration. Pick a real route and identify its server data source, browser interaction and mutation or navigation path. Record the route segment that owns loading and error handling.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Map a representative route from the browser to its data owner. Identify the Server/Client Component boundary and keep server credentials and data access server-side.
-- Check the route's rendering and freshness requirements before changing caching, revalidation, or streaming. Verify the observed behavior against the installed Next.js version.
-- Use existing route and UI test entry points; check loading, empty, error, and auth states for changed flows.
+Trace cache ownership before changing a fetch or invalidation call. Check whether a request is personalized, where the output is serialized and which layer can reuse it. Verify the route under the runtime mode affected by the change.
 
-## Documentation
+For UI changes, cover first load, empty state and at least the changed interaction. For a mutation, revisit the route and check the displayed value against the backing fixture. Record the repository's actual dev, build and test scripts.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Use [Next.js rendering review](.agents/skills/nextjs-rendering-review/SKILL.md) for route freshness and server/client data flow.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [API and interfaces](docs/API.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

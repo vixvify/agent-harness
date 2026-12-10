@@ -1,15 +1,13 @@
 # Database
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Identify the engine and version evidence, migration directory, schema owner and a representative reader and writer. Name environment keys only. If the project has no persistent store, omit this page and its link.
 
-- State whether persistent storage exists, with engine/version source, schema/migration owners, and query/transaction entry points.
-- Record constraints, indexes, lifecycle and transaction invariants with source references. Document schema compatibility and migration/rollback assumptions.
-- Use only authorized disposable databases for testing migrations. Record name of configuration keys, not values or connection strings.
+## Following the transaction handle
 
-## Verified project facts
+Find the driver or generated query layer, connection owner and migration tool. Trace context and transaction handles across a complete operation. Identify where rows, statements and transactions are closed or finalized.
 
-Not recorded yet.
+For a transaction touching two repositories, check that both execute through the same transaction object. Document the disposable integration case that distinguishes full rollback from a partial write.
 
-## Open questions and validation
+## Invariant to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `operation | constraint or transaction owner | old-data behavior | evidence`. Cite a file and symbol or an observed local check for each material claim. For schema changes, record the supported application/schema combinations, backfill order and first irreversible step. Verify migrations only on an authorized disposable database with synthetic data.

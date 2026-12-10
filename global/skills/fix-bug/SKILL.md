@@ -1,10 +1,14 @@
 ---
 name: fix-bug
-description: "Diagnose and repair a reported incorrect behavior. Not for feature work or vulnerability reproduction."
+description: "Diagnose and repair reported incorrect application behavior using a local regression case or supplied evidence."
 ---
 
 # Fix Bug
 
-1. Establish expected versus observed behavior and identify the failing boundary using a safe local case or supplied evidence.
-2. Trace the first incorrect value or decision; repair the root cause without broad cleanup. Add a regression test that would fail before the change when feasible.
-3. Verify the reported case and adjacent behavior. Separate confirmed causes from hypotheses and say what could not be reproduced.
+Reduce the report to the entry point, starting state, input, expected result and observed result. Check the relevant version and working directory. Preserve the failing example with synthetic data when possible. For an intermittent failure, record which ordering or persisted state the evidence supports.
+
+Trace the first divergence. Compare one working case with the failing case at parsing, lookup, state change and presentation, as applicable. A UI showing an empty list can indicate either an empty query result or a client adapter dropping valid records. Inspect both sides before changing a default.
+
+Fix the owner of the incorrect decision. Keep error reporting and compatibility with already stored values intact. Where feasible, show the same focused test failing on the original behavior and passing after the repair. Use an isolated fixture or baseline to avoid disturbing local edits.
+
+Rerun the reported path and the closest passing neighbor. In the handoff, identify the confirmed cause, the change and its regression evidence. If reproduction depends on an unavailable environment, distinguish the source-supported repair from the observation still needed.

@@ -1,11 +1,15 @@
 ---
 name: implement-feature
-description: "Implement a requested behavior change or new feature against existing product and code contracts. Not for bug diagnosis or review only."
+description: "Implement a new or changed product behavior across its existing entry point, data model and consumers."
 ---
 
 # Implement Feature
 
-1. Trace the entry point to persistence or the final consumer. Extract acceptance examples and existing invariants; label assumptions instead of promoting them to requirements.
-2. Prefer a small end-to-end slice that reuses existing seams. Preserve API, data, and UI compatibility unless the request calls for a change.
-3. Test the smallest seam that proves the new behavior and run the affected entry point if available. Update only docs or migration notes made stale by the change.
-4. Report delivered behavior, relevant checks, and any untested boundary.
+Start with a concrete example of what the caller supplies and what the user should see. Identify who can perform it, what happens to existing records, and which parts of the current contract the request changes. Trace a neighboring feature through its route or command, validation, state owner and consumer before choosing where to implement it.
+
+1. Put the rule in the component that owns it. If the UI and API both expose it, verify that the API enforces it and the UI reflects the outcome.
+2. Follow the data in both directions. When adding an optional field, for example, check creation, reads of older rows, serialization and the empty UI state. Distinguish omitted, empty and null values where the contract does.
+3. For writes that can be retried, locate the transaction or deduplication mechanism and determine the visible state after a partial failure. Reuse established mechanisms.
+4. Exercise the real entry point with a representative new case and an existing case that shares the path. Run the affected checks from the project's own scripts.
+
+Report the delivered behavior, any compatibility or migration decision, and the specific boundary exercised by each check.

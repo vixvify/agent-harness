@@ -1,26 +1,26 @@
-# Project instructions: Machine learning / AI
+# Project instructions for Machine learning / AI
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for an ML pipeline or AI application. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Find data preparation, split assignment, training, evaluation, serving, and artifact-loading entry points. Check whether this is model training, an AI application, or both.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+First establish whether the project trains models or consumes an existing one. For training, trace data provenance, split assignment, transforms, checkpoint and metric. For an application, trace the request, retrieval or prompt construction, inference and output handling.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Trace one input from its consent/licensing and provenance record to preprocessing, split, artifact generation and inference. Do not download data or weights or send data to a provider without approval.
-- Verify split isolation using the correct grouping unit and keep final evaluation data out of training, model selection, and threshold tuning.
-- Treat unrun benchmarks as unverified. Document model/data versions, seeds where meaningful, thresholds, metrics and limitations; check evaluation and serving preprocessing parity.
-- Use synthetic or approved non-sensitive fixtures for tests; never imply clinical or safety-critical reliability from a prototype benchmark.
+Record the grouping unit and which data selected thresholds or checkpoints. Compare serving and offline preprocessing and label order. Use synthetic or already approved fixtures and keep artifact identifiers separate from private data.
 
-## Documentation
+List the fast test path separately from checks requiring weights, GPU, data access or a provider. Record unmeasured limitations and the exact comparison a score supports. Downloads or provider calls need their own authorization.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Use [ML evaluation check](.agents/skills/ml-evaluation-check/SKILL.md) for baseline comparisons and serving parity. The optional [evaluation auditor](.codex/agents/ml-evaluation-auditor.toml) describes a read-only role for an authorized independent review.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

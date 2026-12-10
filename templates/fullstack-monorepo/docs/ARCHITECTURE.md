@@ -1,16 +1,13 @@
 # Architecture
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Keep a map of one production path a contributor can follow from entry point to result. Anchor each step to a repository-relative file and symbol. Identify where state changes, who owns the invariant and how a failure reaches the caller.
 
-- Map executable entry points, components, owners and deployment boundaries. Cite concrete paths and symbols.
-- Trace one representative request, command, or job through its callers, data changes, and failure paths.
-- Record core invariants and decisions. Distinguish current implementation, accepted decisions, and proposed changes.
-- Map workspace package ownership, allowed dependency direction and shared contract sources. Identify deployable vs shared packages.
+## Mapping owners across packages
 
-## Verified project facts
+Resolve workspaces from manifests, then identify deployable applications, internal libraries, generated clients and schema owners. Trace a browser action through the client, service, write and subsequent read. Cite one source for each cross-package edge.
 
-Not recorded yet.
+Mark runtime edges that the package manager cannot see, such as a worker consuming events. Identify which team or package owns compatibility at that boundary.
 
-## Open questions and validation
+## Trace to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `entry point → boundary → state owner → visible result`. Cite a file and symbol or an observed local check for each material claim. Link the test that traverses this path. Mark a design decision as proposed until its implementation or accepted decision record exists.

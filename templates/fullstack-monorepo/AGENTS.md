@@ -1,22 +1,24 @@
-# Project instructions: Full-stack / Monorepo
+# Project instructions for Full-stack / Monorepo
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for a repository with multiple workspace packages. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Map package manager, workspace declarations, service/application ownership, dependency graph, shared contracts, and CI filters from source.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+Resolve the workspace manager, lockfile, package graph and independently deployed units. Trace one user action across a client, its API, any schema or generated types and the service that persists the result.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Use the closest applicable AGENTS guidance. Keep root policy small; put real directory-specific rules at the relevant subtree instead of repeating root rules.
-- Trace an end-to-end flow across packages and identify the owner of shared contracts and generated outputs before modifying them.
-- Run affected-package checks and at least one relevant boundary/contract check. Verify path filters do not skip transitive consumers.
-- Separate coordinated code changes from release order. Record compatibility, persisted-data rollback limits, and ownership of each deployment.
+Locate instructions at the root and in each affected subtree. Put package-only commands with the package. Edit the canonical contract before regenerating its outputs and inspect all consumers, including jobs or clients outside the import graph.
 
-## Documentation
+Record exact package filters and at least one check across the changed boundary. Check CI path filters for missed consumers. For a migration, identify compatible server, client and schema versions during a staggered rollout.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Use [workspace impact map](.agents/skills/workspace-impact-map/SKILL.md) when selecting package checks from a diff. The optional [workspace boundary auditor](.codex/agents/workspace-boundary-auditor.toml) covers dependency direction and shared contracts in an authorized independent review.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
@@ -24,5 +26,3 @@ This is an unadapted template, not a statement of repository facts. Follow the u
 - [API and interfaces](docs/API.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

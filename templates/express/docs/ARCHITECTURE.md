@@ -1,15 +1,13 @@
 # Architecture
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Keep a map of one production path a contributor can follow from entry point to result. Anchor each step to a repository-relative file and symbol. Identify where state changes, who owns the invariant and how a failure reaches the caller.
 
-- Map executable entry points, components, owners and deployment boundaries. Cite concrete paths and symbols.
-- Trace one representative request, command, or job through its callers, data changes, and failure paths.
-- Record core invariants and decisions. Distinguish current implementation, accepted decisions, and proposed changes.
+## Following middleware order
 
-## Verified project facts
+Locate where the app is constructed and where the listener starts. Expand mounted routers into their full route prefixes. Record the order of parsing, session/authentication, handler, response and error middleware for one route.
 
-Not recorded yet.
+Trace a handler rejection using the installed Express major version and any async wrapper. Identify who sends the response and who releases request-scoped resources.
 
-## Open questions and validation
+## Trace to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `entry point → boundary → state owner → visible result`. Cite a file and symbol or an observed local check for each material claim. Link the test that traverses this path. Mark a design decision as proposed until its implementation or accepted decision record exists.

@@ -1,16 +1,13 @@
 # Testing
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Extract commands from the actual test configuration, package scripts or CI. Give the working directory, runtime, fixture dependencies and the behavior each command exercises. Distinguish a command found in configuration from one run successfully.
 
-- List actual commands from scripts, configuration or CI, with working directory and prerequisites. Record which were executed.
-- Show what each test layer proves and what dependencies it replaces. Mark tests requiring a disposable database, test credentials, browser, GPU, or network.
-- State the coverage gaps that matter to behavior; never claim success for tests not run.
-- Check run location, import strategy and dependency groups; state whether tests exercise the installed artifact.
+## Understanding what gets imported
 
-## Verified project facts
+Read the test runner configuration, dependency groups, markers and CI invocation. Record whether the suite imports from the checkout, an editable install or a built artifact. Mark network, service and optional-extension dependencies.
 
-Not recorded yet.
+For packaging changes, locate an installed-artifact smoke test. For command changes, assert the documented exit status and output at the module or console-script boundary.
 
-## Open questions and validation
+## Check record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.

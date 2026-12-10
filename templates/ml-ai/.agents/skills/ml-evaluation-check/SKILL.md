@@ -1,11 +1,14 @@
 ---
 name: ml-evaluation-check
-description: "Check whether an ML result is comparable and whether evaluation matches inference. Not for training, deployment, or clinical validation."
+description: "Assess comparability of ML results, split isolation and parity between evaluation and inference from recorded artifacts."
 ---
 
 # ML evaluation check
 
-1. Pin source revision, checkpoint, data/split version and metric definition from explicit evidence. Record thresholds, grouping unit and preprocessing.
-2. Check that evaluation subjects are held out, and threshold and checkpoint selection used validation only. Identify any artifacts, data access, runtime, or compute assumptions.
-3. Trace the serving loader and preprocessing. Distinguish offline scores from serving behavior. Do not download data/weights or use external inference without approval.
-4. Report verified comparisons, test limits, and clearly labeled unknowns. For exploratory or educational work, do not extrapolate to clinical fitness.
+Identify the experiment revision, data and split manifests, grouping unit, model artifact, preprocessing and metric implementation. Record the denominator, aggregation, decision threshold and where checkpoint or threshold selection occurred.
+
+Compare baseline and candidate on those dimensions before interpreting a score delta. A changed split or a switch from per-example to per-subject averaging can change the reported metric even with identical predictions. Describe which comparison is supported and which would require a matched evaluation.
+
+Check split assignment at the grouping unit and fit-time transforms against the training split. Trace a permitted synthetic example through offline preprocessing and the serving loader, including label order, shape and threshold. Record what was inspected and what was actually executed.
+
+Report evidence, confounders and the smallest missing artifact or check. Stay within approved local data and compute. Keep downloads, external inference and training outside the review, and avoid clinical fitness claims from an exploratory benchmark.

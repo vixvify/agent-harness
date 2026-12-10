@@ -1,23 +1,23 @@
-# Project instructions: Language-agnostic
+# Project instructions for Language-agnostic
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for a repository with no more specific overlay. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Find manifest/build files, executable entry points, tests, and CI definitions; do not infer a stack from folder names.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+Read the launch target used by CI or a developer task. Follow it to one executable or exported API, then find the test that invokes it. Identify the component responsible for the most important data or business invariant in that path.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Name the real owners of domain invariants and check callers before changing a public contract.
-- Use the build and test entry points already wired in the project. Do not initialize frameworks or install tooling to make the template look complete.
+Build a command map from the checked-in build definition. Include initial setup, a fast behavior check and the wider check CI uses. Record platform or service prerequisites and what success looks like.
 
-## Documentation
+When changing a shared helper, inspect its real consumers first. A helper used by both a command and a worker may have different error-handling obligations at each boundary.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [Security](docs/SECURITY.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

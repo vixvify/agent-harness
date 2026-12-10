@@ -1,16 +1,13 @@
 # Deployment
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Trace the checked-in release definition from build input to runtime entry point. Record the artifact identity, environment key names, dependency ordering, readiness signal and owner of rollback. Label stages that live outside the repository as unverified.
 
-- Describe the observed build artifact, runtime, health/readiness checks, and release pipeline with source links.
-- Record required environment key names without values, plus release ordering, migration dependencies and rollback criteria.
-- Distinguish documented local verification from live deployment. No deploy, publish, or credential steps without separate authorization.
-- Record service compatibility and release ordering from verified pipeline and contracts; do not invent a coordinated rollout.
+## Ordering independently deployed packages
 
-## Verified project facts
+Identify which packages produce artifacts and how CI chooses them. Derive required release order from consumer compatibility, schema migrations and generated clients. Record which packages can deploy independently.
 
-Not recorded yet.
+For a coordinated schema change, describe the observation that permits each next step and which old artifact can still run after the migration. Distinguish code rollback from recovery of persisted data.
 
-## Open questions and validation
+## Release record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `artifact and build source → runtime configuration → readiness observation → recovery action`. Cite a file and symbol or an observed local check for each material claim. Record a local build or smoke check separately from a deployed result. Document what requires operator access and whether persistent state remains compatible after reverting the artifact.

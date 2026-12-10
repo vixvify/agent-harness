@@ -1,15 +1,13 @@
 # Security
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Name the data being protected, which identities can access it and the code that makes the decision. Cite the enforcement point and a benign test of allowed and expected-denied behavior. Record sensitive configuration by key name and source only.
 
-- Document sensitive data classes, trust boundaries, authorization owners and secret-reference locations without values.
-- Trace normal access and expected-denial behavior using source and existing defensive tests. Note unknown controls without speculative attack procedures.
-- Record data retention and external transfer assumptions only if verified. Keep disclosure destinations and production access out of scope unless separately approved.
+## Server and browser visibility
 
-## Verified project facts
+Trace data from a server-side lookup to the serialized props, route response or client component. Inspect which fields are actually exposed and where a server action or route handler authorizes the action.
 
-Not recorded yet.
+For personalized rendering, record which request inputs scope the read and any shared cache. Verify ordinary reads using distinct synthetic accounts in the approved local setup.
 
-## Open questions and validation
+## Control record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `asset or action | permitted actor | enforcing component | test evidence | unverified dependency`. Cite a file and symbol or an observed local check for each material claim. Describe retention or data transfer only when supported by code or policy. Keep secrets and real user records out of examples, logs and fixtures. If enforcement belongs to another service, identify the assumption and its owner.

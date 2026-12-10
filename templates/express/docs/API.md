@@ -1,16 +1,13 @@
 # API and interfaces
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Describe an interface from the caller's perspective. Cite its registration or packaging declaration and one real consumer. Capture required and optional inputs, defaults, observable output and the errors a caller must handle.
 
-- Record real routes/commands and version boundaries from routing definitions or generated contracts. Identify consumers.
-- For changed contracts capture inputs, outputs, validation, authorization, errors and pagination/idempotency when applicable.
-- Use synthetic examples and cross-check their shape against sources; mark missing semantics instead of inventing them.
-- List middleware that affects the reachable contract, including body limits, auth and error formatting.
+## Resolving the reachable route
 
-## Verified project facts
+Combine the app mount, nested router path and method. Inspect parsers, body limits, authentication and error middleware ahead of or after the handler. Record the actual status, content type and response envelope from a local request test.
 
-Not recorded yet.
+For a session-backed endpoint, document how the same client carries its cookie between login and a subsequent call. Describe cookie settings observed in the target environment without including a real cookie.
 
-## Open questions and validation
+## Contract to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `interface and version | caller | accepted input | success result | failure result`. Cite a file and symbol or an observed local check for each material claim. Use a small synthetic example checked against a contract test or implementation. Include ordering, pagination and retry semantics only where the interface exposes them.

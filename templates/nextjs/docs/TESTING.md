@@ -1,15 +1,13 @@
 # Testing
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Extract commands from the actual test configuration, package scripts or CI. Give the working directory, runtime, fixture dependencies and the behavior each command exercises. Distinguish a command found in configuration from one run successfully.
 
-- List actual commands from scripts, configuration or CI, with working directory and prerequisites. Record which were executed.
-- Show what each test layer proves and what dependencies it replaces. Mark tests requiring a disposable database, test credentials, browser, GPU, or network.
-- State the coverage gaps that matter to behavior; never claim success for tests not run.
+## Checking navigation and freshness
 
-## Verified project facts
+Identify tests that exercise server reads, browser interaction and the built application. Record the router in use, runtime mode and what the fixture stubs. Follow loading, empty, success and error states when relevant to the route.
 
-Not recorded yet.
+For a changed save flow, check the return navigation and a fresh visit to the same route. Compare what the user sees with the stored fixture to distinguish stale rendering from a failed write.
 
-## Open questions and validation
+## Check record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.

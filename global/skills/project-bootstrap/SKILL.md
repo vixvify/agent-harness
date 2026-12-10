@@ -1,10 +1,15 @@
 ---
 name: project-bootstrap
-description: "Adapt a harness template to a specifically authorized new or existing project without changing application source."
+description: "Adapt a staged harness overlay to a new or existing repository using verified project commands and boundaries."
 ---
 
 # Project Bootstrap
 
-1. Inventory manifests, entry points, modules, tests, CI, migrations, and project instructions using read-only inspection. Treat business behavior as unknown until supported by code or the owner.
-2. Select the smallest relevant template and preview the intended files. Keep existing instructions and docs; document verified commands with their workspace, and label undecided behavior as open.
-3. Only write approved harness and documentation paths; never overwrite existing files blindly. Test in a scratch directory first when practical and report remaining project-specific decisions.
+Identify the target repository, staged template directory and documentation scope. If staging from the harness checkout, use its Stage-Project.ps1 with a new or empty destination. Choose the primary stack from manifests and runtime entry points. A monorepo may need local rules in package subtrees.
+
+1. Inventory existing root and nested instructions, manifests, lockfiles, CI jobs, entry points, tests and migration ownership. For each candidate command record the working directory, prerequisites and where the command was found.
+2. Trace one ordinary user flow to a real module and test. Identify a project-specific invariant, who enforces it and a consequence if it breaks. For an empty project, record confirmed decisions as planned and leave implementation claims open.
+3. Compare staged files with the target. Merge useful guidance into existing docs, omit irrelevant topics and check relative links. Review project-local skills and agent definitions individually before adoption. Preserve unrelated instructions and user edits.
+4. Verify the documented commands that can run locally in scope. Record which were only found in CI and why. Summarize the paths adopted, source evidence and remaining questions.
+
+A bootstrap changes harness and documentation paths. Keep application changes and live environment setup separate from adoption.

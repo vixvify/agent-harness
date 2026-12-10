@@ -1,16 +1,13 @@
 # API and interfaces
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Describe an interface from the caller's perspective. Cite its registration or packaging declaration and one real consumer. Capture required and optional inputs, defaults, observable output and the errors a caller must handle.
 
-- Record real routes/commands and version boundaries from routing definitions or generated contracts. Identify consumers.
-- For changed contracts capture inputs, outputs, validation, authorization, errors and pagination/idempotency when applicable.
-- Use synthetic examples and cross-check their shape against sources; mark missing semantics instead of inventing them.
-- Separate client-visible routes, server actions, and upstream APIs; verify the owner of authentication and cache behavior at each boundary.
+## Distinguishing callable entry points
 
-## Verified project facts
+Inventory route handlers or API routes, form/server actions and upstream calls separately. For one changed interface, record its caller, auth owner, validation and the browser-visible result, including redirects or refreshes after a write.
 
-Not recorded yet.
+If an internal action wraps an upstream API, show where upstream failures are mapped and which fields the client actually receives. Link a request test or navigation that exercises the path.
 
-## Open questions and validation
+## Contract to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `interface and version | caller | accepted input | success result | failure result`. Cite a file and symbol or an observed local check for each material claim. Use a small synthetic example checked against a contract test or implementation. Include ordering, pagination and retry semantics only where the interface exposes them.

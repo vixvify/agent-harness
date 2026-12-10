@@ -1,50 +1,99 @@
 # Agent Harness
 
-Personal, local-first Codex setup. This repository contains instructions and templates, not applications, account settings, credentials, or service connections.
-
-## Checklist
-
-1. Verify the Codex CLI and desktop surface used on this machine, `CODEX_HOME`, and user skill paths. Inventory collisions by filename and agent/skill name. Inspect settings without printing secret-bearing values.
-2. Preview the global changes. Back up existing user instructions and configuration locally before editing.
-3. Verify Codex can parse the existing and merged configuration. Start a fresh session and check instruction, skill, and custom-agent discovery where supported.
-4. Stage every project overlay in an isolated directory. Test refusal to overwrite an existing directory.
-5. Review optional connectors separately. Nothing is installed or connected by this repository.
-6. Track the portable files in a local Git repository. Do not stage, commit, push, or publish without permission.
+A personal Codex setup for engineering work on Windows. Install the global instructions and skills once per user. Stage a project overlay separately when you want instructions grounded in a particular codebase. The repository contains the source for both operations.
 
 ## Install on Windows
 
-Use an existing Codex CLI that supports `features list`. No package manager or admin permissions are required. Open PowerShell at the root of this repository. Change `-CodexCommand` if the installed CLI is only available by its full executable path.
+Open PowerShell at the root of this checkout. Use PowerShell 5.1 or later with `Get-FileHash` available and a working Codex CLI that supports `features list`. If the CLI is missing, install it using the Windows option in the [official Codex CLI guide](https://developers.openai.com/codex/cli).
+
+### 1. Select the CLI
 
 ```powershell
-.\scripts\Install-Global.ps1 -WhatIf
-.\scripts\Install-Global.ps1
+Get-Command Get-FileHash
+Get-Command codex -All | Select-Object Name, Source
+$cli = (Get-Command codex -CommandType Application,ExternalScript | Select-Object -First 1).Source
+& $cli --version
 ```
 
-The installer respects `CODEX_HOME` (default `$HOME/.codex`). It appends a marked English block to the effective global instruction file, installs only missing skill and agent files, and preserves existing user files. An existing nonempty override keeps precedence. Current local clients discover personal skills under `$HOME/.agents/skills`; the legacy Codex-home folder is checked for matching folders before installation. Check for semantic name collisions under other filenames, and reconcile them before installing. Model, approval, sandbox, credentials, MCP servers and existing agent settings are not overwritten.
+Continue when the last command prints a CLI version and exits successfully. If the first match is an npm shim with no active Node version, select a working executable from the list. For example, if `codex.exe` is listed, use the following in the same shell.
 
-The default agent limits are four parallel children and one delegation level. The installer only adds the table when the existing config does not mention `agents`; if a pre-existing table or ambiguous text is detected, merge manually or use `-SkipConfig`. A CLI parse check is not proof of desktop discovery. Restart Codex and verify the selected workspace can see `$implement-feature` and the named roles before relying on them.
+```powershell
+$cli = (Get-Command codex.exe -CommandType Application | Select-Object -First 1).Source
+& $cli --version
+```
 
-Existing files that change are backed up under `CODEX_HOME/harness-backups` before writes. This backup is private and may contain prior configuration values. Never include it in this repository, an attachment, or a public diagnostics log. On a normal installer error, changed files are rolled back; for manual recovery, restore the indicated originals and remove only harness-added files that you have reviewed. Repeat runs leave installed files alone; intentional updates to an existing managed block or differing skill/agent are reviewed merges, not automatic replacements.
+### 2. Test and preview
 
-## Project overlays
+```powershell
+.\tests\Test-Harness.ps1 -CodexCommand $cli
+.\scripts\Install-Global.ps1 -CodexCommand $cli -WhatIf
+```
 
-| Stack | Key focus |
+The test exercises installation under temporary paths. The preview lists planned global destinations and files that need manual reconciliation. Review registered skill and role names as well as filenames. A differently named file or a plugin can expose a conflicting name that the installer cannot detect.
+
+### 3. Apply and verify
+
+```powershell
+.\scripts\Install-Global.ps1 -CodexCommand $cli
+```
+
+On a fresh install, look for `Applied ... file changes`. On a repeat run, review the preservation notices and `No file changes are needed.` Restart Codex, open a fresh chat in a scratch directory and select `$implement-feature` by name. Check for the `architect` role on a client that supports custom agents. File installation, CLI configuration parsing and discovery in a particular client are separate checks. [Validation and troubleshooting](docs/VALIDATION.md)
+
+| Installed content | Default destination and merge behavior |
 | --- | --- |
-| base | Commands, system boundaries, tests and project constraints |
-| nextjs | Server/client boundaries, route contracts and rendering |
-| nestjs | Modules, dependency injection and request lifecycle |
-| express | Middleware order, app/server split and HTTP tests |
-| go | Package boundaries, context, error and test conventions |
-| python | Environment, entry points and reproducible tests |
-| ml-ai | Dataset provenance, split leakage, metrics and serving contract |
-| fullstack-monorepo | Package graph, shared contracts, migration and CI order |
+| [Global instructions](global/AGENTS.md) | A marked block appended to the nonempty `AGENTS.override.md`, otherwise to `AGENTS.md`, under the selected Codex home. |
+| [11 personal skills](global/skills) | Missing files copied to `$HOME/.agents/skills/<name>/`. A same-name folder under the selected Codex home's `skills/` skips the whole legacy skill. |
+| [8 custom roles](global/agents) | Missing TOML files copied into `agents/` under the selected Codex home. Read-only role instructions rely on session permissions for enforcement. |
+| [Agent limits](config/agent-limits.toml.example) | Appends `[agents]` with `max_threads = 4` and `max_depth = 1` only when the config has no standalone word `agents`, including comments. |
+
+The Codex home defaults to `CODEX_HOME` when set, otherwise `$HOME/.codex`. Use `-CodexHome` to select a different configuration root and `-UserSkillsRoot` to select the personal skills destination. Set both for an isolated copy. A custom copy destination is useful for testing and may be outside the client's discovery paths. Use `-SkipConfig` on both preview and apply to omit the agent-limits edit. The installer checks CLI config parsing before and after applying a nonempty plan.
+
+## Use a skill
+
+Invoke a skill in a Codex chat with its dollar-prefixed name and a concrete target. For example, “$fix-bug เมื่อบันทึกแล้วเปิดหน้าเดิม ข้อมูลกลับเป็นค่าเก่า ช่วยไล่จากหน้าแก้ไขถึงจุดอ่านข้อมูลและเพิ่ม regression test” gives the agent both a visible failure and a path to verify.
+
+| Task | Global skills |
+| --- | --- |
+| Adopt instructions or decide a design | [project-bootstrap](global/skills/project-bootstrap/SKILL.md), [architecture-design](global/skills/architecture-design/SKILL.md) |
+| Change behavior or structure | [implement-feature](global/skills/implement-feature/SKILL.md), [fix-bug](global/skills/fix-bug/SKILL.md), [refactor-code](global/skills/refactor-code/SKILL.md) |
+| Verify behavior or review a diff | [write-tests](global/skills/write-tests/SKILL.md), [code-review](global/skills/code-review/SKILL.md) |
+| Review a specific concern | [database-review](global/skills/database-review/SKILL.md), [performance-review](global/skills/performance-review/SKILL.md), [security-review](global/skills/security-review/SKILL.md) |
+| Prepare a review handoff | [create-pr](global/skills/create-pr/SKILL.md) |
+
+## Adopt a project overlay
+
+Choose the stack containing the primary application boundary. Each overlay is self-contained. The staging script also copies any project-local `.agents/skills` and `.codex/agents` supplied by that template.
+
+| Stack | Primary evidence to capture |
+| --- | --- |
+| [base](templates/base/AGENTS.md) | Entry point, command scope, domain rule and test |
+| [nextjs](templates/nextjs/AGENTS.md) | Router, rendering boundary and freshness after a mutation |
+| [nestjs](templates/nestjs/AGENTS.md) | Bootstrap, provider ownership and request lifecycle |
+| [express](templates/express/AGENTS.md) | Router mounts, middleware order and session behavior |
+| [go](templates/go/AGENTS.md) | Package, context, transaction and shutdown ownership |
+| [python](templates/python/AGENTS.md) | Interpreter, package entry point and installed-artifact checks |
+| [ml-ai](templates/ml-ai/AGENTS.md) | Split isolation, comparable evaluation and inference parity |
+| [fullstack-monorepo](templates/fullstack-monorepo/AGENTS.md) | Package graph, generated contracts and release compatibility |
+
+From the harness checkout, stage the selected overlay in a fresh directory.
 
 ```powershell
-.\scripts\Stage-Project.ps1 -Stack nextjs -Destination (Join-Path $env:TEMP 'my-nextjs-overlay')
+$stage = Join-Path $env:TEMP ('nextjs-overlay-' + [guid]::NewGuid().ToString('N'))
+.\scripts\Stage-Project.ps1 -Stack nextjs -Destination $stage -WhatIf
+.\scripts\Stage-Project.ps1 -Stack nextjs -Destination $stage
+$stage
 ```
 
-Stage in a new or empty directory. For an existing project, do not copy this overlay over the checkout. Invoke `$project-bootstrap` with the staging path. Ask Codex first to map actual entry points, package scripts, CI, schema/migrations, domain invariants and existing nested instructions, then propose only evidence-backed documentation changes. Review the diff before adopting. Replace prompts only with verified facts; leave unverified facts out. For a new project with no code, label decisions as planned rather than implemented.
+Open the target project in Codex and give it the printed path. Example request to paste into chat (replace the bracketed path):
 
-See [MCP options](docs/MCP.md) and [validation](docs/VALIDATION.md). Official Codex references: [AGENTS.md](https://developers.openai.com/codex/guides/agents-md), [skills](https://developers.openai.com/codex/skills), [subagents](https://developers.openai.com/codex/subagents), [configuration](https://developers.openai.com/codex/config-reference), [MCP](https://developers.openai.com/codex/mcp).
+> $project-bootstrap ใช้ overlay ที่ [staging path] กับโปรเจกต์นี้ อ่าน AGENTS.md เดิม, lockfile, scripts และ CI ก่อน แล้วรวมเฉพาะคำสั่งและข้อกำหนดที่ยืนยันได้ลงในเอกสาร ตรวจลิงก์และรายงานว่ารันคำสั่งไหนผ่านแล้ว
 
-Custom role scopes are instructions, not a new security boundary. Current Codex subagents inherit the primary session's permissions; use a genuinely read-only parent sandbox for enforced read-only work.
+For an existing checkout, reconcile overlapping files individually and inspect the diff. For a new project, keep confirmed plans distinct from implemented behavior. The template pages describe which evidence to collect. An install command for the target application belongs there only after its dependency manager and working directory have been established.
+
+## Update or recover
+
+Rerun the preview after updating this checkout. The installer preserves an existing complete instruction block and differing skill or role files. Compare those files with their sources above and merge intended changes manually. Back up the current installed versions before a manual merge. Project overlays are updated by staging a new copy and comparing it with the project's adapted docs.
+
+The installer saves originals of existing files it changes under `<CodexHome>/harness-backups/<run>/`. A normal apply failure triggers rollback. For manual recovery, inspect the warning and backup, compare against any edits made since installation, then restore the affected originals. New files have no backup entry. Use the preview or apply output to identify newly installed files before removing any. Keep backups private because they may contain prior configuration.
+
+For external integrations, see [optional MCP setup](docs/MCP.md). For Codex discovery rules, see the [skill guide](https://developers.openai.com/codex/skills) and [instruction guide](https://developers.openai.com/codex/guides/agents-md).

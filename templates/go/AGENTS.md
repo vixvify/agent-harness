@@ -1,26 +1,25 @@
-# Project instructions: Go
+# Project instructions for Go
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for a Go module or workspace. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Inspect go.mod, actual binaries, packages, build tags and CI; verify the framework, if any, instead of assuming one.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+Inspect go.mod, any go.work, main packages, exported APIs and CI flags. Follow a command or handler into its package, context-aware I/O and cleanup path. Identify which package owns each invariant.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Carry context through blocking work and assign ownership of goroutine shutdown, cancellation, and channel closing.
-- Keep transaction ownership at the operation that enforces the invariant. Use integration tests when consistency depends on database behavior rather than mocks.
-- Use project-native test/build commands; consider race checks where toolchain and platform support them, and record the exact package scope.
+For concurrent work, document cancellation, channel close ownership and the signal that a goroutine has exited. For persistence, trace the same transaction through each write participating in the operation.
 
-## Documentation
+Record the package selector and build tags from CI. Use an integration check for a database invariant, and a race-enabled test when relevant and supported. Note which cases ordinary package tests skip.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [Database](docs/DATABASE.md)
 - [API and interfaces](docs/API.md)
 - [Deployment](docs/DEPLOYMENT.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

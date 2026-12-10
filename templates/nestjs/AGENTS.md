@@ -1,21 +1,22 @@
-# Project instructions: NestJS
+# Project instructions for NestJS
 
-This is an unadapted template, not a statement of repository facts. Follow the user's scope and existing project instructions; ask before resolving conflicting business rules or broadening write access.
+This overlay is a starting point for a NestJS service. When adopting it, merge with the project's existing root and nested guidance. Keep the setup pass limited to instructions and documentation. Replace prompts with evidence from this checkout and label decisions for an empty project as planned.
 
-## First application
+## Map the project
 
-1. Locate the actual entry point, root/feature modules, dependency injection wiring, validation setup, and data adapter from source.
-2. Inspect source, architecture, current commands and business invariants read-only before adapting this file. Use directly observed paths and behaviors, not stale examples or guesses.
-3. For a new repository, document only established decisions and existing files. Mark future decisions as open. For an existing repository, preserve existing instructions and merge a reviewed proposal instead of overwriting them. Treat contradictions as questions, not defaults.
-4. Replace this setup section with a short, verified map and actual check commands when ready. Keep optional documentation only when the code and project scope justify it. Do not edit application code while adapting the template.
+Start at the application bootstrap, root module and one controller. Follow its provider token into the implementation and storage adapter. Identify which setup function enables global pipes, guards, interceptors or error filters.
 
-## Stack-specific checks
+## Make and verify changes
 
-- Trace controller, guards/pipes, service, and persistence boundaries for one route. Keep ownership and transaction boundaries explicit.
-- Use providers/tokens already established by the codebase; do not introduce base classes or extra adapter layers by default.
-- Exercise HTTP wiring with the real application bootstrap semantics where possible and verify DTO rejection and auth behavior with ordinary expected-denial tests.
+Keep module import/export and provider scope visible when adding a dependency. For a write spanning repositories, identify who starts the transaction and how both repositories receive its context.
 
-## Documentation
+Use the package script and test project already wired in CI. Verify a changed DTO through an HTTP app with the actual global validation setup. A direct service call bypasses decorators and bootstrap wiring.
+
+## What to retain after adoption
+
+Keep a short map of the entry point, the rule it owns and a check that exercises it. For installation and local setup, copy the supported runtime, install command, working directory and required services from the project's manifests or CI. Record the exact command and expected observation for a first successful run. If a prerequisite is undocumented, identify where to verify it. Avoid guessing a package manager, service URL or credential.
+
+Keep the topic pages that apply and remove links to pages you omit.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
@@ -23,5 +24,3 @@ This is an unadapted template, not a statement of repository facts. Follow the u
 - [API and interfaces](docs/API.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
-
-Keep English documentation grounded in source and communicate validation limits explicitly.

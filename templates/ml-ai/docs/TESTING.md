@@ -1,16 +1,13 @@
 # Testing
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Extract commands from the actual test configuration, package scripts or CI. Give the working directory, runtime, fixture dependencies and the behavior each command exercises. Distinguish a command found in configuration from one run successfully.
 
-- List actual commands from scripts, configuration or CI, with working directory and prerequisites. Record which were executed.
-- Show what each test layer proves and what dependencies it replaces. Mark tests requiring a disposable database, test credentials, browser, GPU, or network.
-- State the coverage gaps that matter to behavior; never claim success for tests not run.
-- Report checkpoint, split, metric definition, threshold, preprocessing path and unmeasured limitations together. Validate on approved fixtures.
+## Making an evaluation comparable
 
-## Verified project facts
+Record split version, grouping unit, preprocessing, checkpoint, threshold selection, metric definition and sample count for each result. Identify which transforms were fit on training data and which split informed model selection.
 
-Not recorded yet.
+Use a permitted fixture to check parity between evaluation and the serving loader. Document GPU, weights and data prerequisites separately from fast CPU tests. Label unrun benchmarks and avoid extrapolating to clinical reliability.
 
-## Open questions and validation
+## Check record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.

@@ -1,10 +1,14 @@
 ---
 name: database-review
-description: "Review schemas, queries, transactions, or migration plans without applying changes to a real database."
+description: "Review schema, query, transaction and migration changes for integrity, compatibility and operational risk."
 ---
 
 # Database Review
 
-1. Read migrations, model definitions, and representative call sites. Confirm constraints, nullability, data ownership, ordering, and transactional invariants.
-2. Check expected cardinality, locking, indexing, compatibility between app versions, and backfill or rollback risk. Prefer sanitized fixtures or disposable databases for verification; do not run production queries.
-3. Report evidence-backed findings, a migration sequence when relevant, and validation steps. No writes, migrations, dumps, or privilege changes against shared systems.
+Read the schema and migration history alongside the actual readers and writers. Identify which invariant each constraint protects, how nulls and duplicates are handled, and who owns the transaction. Compare previous migrations to learn the engine and tooling this project uses.
+
+For a query change, inspect filtering, join cardinality, ordering and pagination on representative data. A seemingly harmless join can duplicate parent rows before a limit is applied. Use an existing plan or a disposable fixture to verify an assumption about an index. Label estimates when representative cardinality is unavailable.
+
+For a schema change, walk through old app/new schema and new app/partially migrated data. Describe the ordering of additive changes, backfill, constraint enforcement and removal if relevant. Identify lock exposure, resumability and any point after which reverting code cannot recover data.
+
+Report the affected query or migration, the violated invariant, evidence and the smallest corrective action. Restrict execution to authorized disposable databases with synthetic data. Shared migrations, dumps, privilege changes and production queries are outside this review.

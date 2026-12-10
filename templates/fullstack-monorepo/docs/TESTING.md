@@ -1,16 +1,13 @@
 # Testing
 
-Status: template only. Fill from inspected source and verified behavior; remove this document if the topic does not apply. Prefer file and symbol references over copied code.
+*Template for project adoption.* Extract commands from the actual test configuration, package scripts or CI. Give the working directory, runtime, fixture dependencies and the behavior each command exercises. Distinguish a command found in configuration from one run successfully.
 
-- List actual commands from scripts, configuration or CI, with working directory and prerequisites. Record which were executed.
-- Show what each test layer proves and what dependencies it replaces. Mark tests requiring a disposable database, test credentials, browser, GPU, or network.
-- State the coverage gaps that matter to behavior; never claim success for tests not run.
-- Record affected-scope selection and transitive checks. Distinguish per-package suites and cross-service smoke tests.
+## Checking packages and their seams
 
-## Verified project facts
+Read the root task configuration, package manifests, project references and CI path filters. Map a change to the producer, its transitive consumers and runtime contracts that have no declared package dependency.
 
-Not recorded yet.
+For generated types, identify the authoritative generation check and one runtime or contract test across the API boundary. Record the exact workspace filter and working directory for each affected suite.
 
-## Open questions and validation
+## Check record to keep
 
-Not recorded yet.
+Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.
