@@ -6,6 +6,10 @@ This overlay is a starting point for a Next.js project. When adopting it, merge 
 
 Locate the Next.js dependency and lockfile, active router roots and runtime configuration. Pick a real route and identify its server data source, browser interaction and mutation or navigation path. Record the route segment that owns loading and error handling.
 
+## Coding standards
+
+In TypeScript files, do not introduce explicit `any`. Validate external data before passing it into components. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Trace cache ownership before changing a fetch or invalidation call. Check whether a request is personalized, where the output is serialized and which layer can reuse it. Verify the route under the runtime mode affected by the change.

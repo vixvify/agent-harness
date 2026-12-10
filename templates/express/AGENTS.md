@@ -6,6 +6,10 @@ This overlay is a starting point for an Express application. When adopting it, m
 
 Resolve the installed Express major version and CommonJS or ESM convention. Locate app construction, listener startup, route mounts, parsing, authentication and the final error middleware in registration order.
 
+## Coding standards
+
+In TypeScript files, do not introduce explicit `any`. Validate request input and give every handler a single response path. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Follow the request until exactly one component sends the response. Inspect existing async wrappers and the installed version's error semantics before changing propagation. Preserve the import specifiers expected by the runtime.

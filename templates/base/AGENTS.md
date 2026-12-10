@@ -6,6 +6,10 @@ This overlay is a starting point for a repository with no more specific overlay.
 
 Read the launch target used by CI or a developer task. Follow it to one executable or exported API, then find the test that invokes it. Identify the component responsible for the most important data or business invariant in that path.
 
+## Coding standards
+
+Keep domain decisions in the component that owns the invariant and validate external input at the boundary. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Build a command map from the checked-in build definition. Include initial setup, a fast behavior check and the wider check CI uses. Record platform or service prerequisites and what success looks like.

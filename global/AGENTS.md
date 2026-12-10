@@ -14,6 +14,13 @@ Use the project and paths the user authorized. During harness installation, back
 4. Verify with the narrowest check that exercises the behavior, then cover affected boundaries. Use local fixtures or disposable services. Record the working directory, actual result, and any unverified behavior with its reason.
 5. Deliver the result with file references, important decisions and validation limits. Keep proposals, source observations and executed checks distinguishable.
 
+## Code quality across projects
+
+- Give names to domain concepts, units and meaningful states. Keep related decisions with the code that owns them. Prefer explicit dependencies and straightforward control flow. Use comments to explain a constraint, tradeoff or compatibility obligation a reader cannot infer.
+- Keep public interfaces small and stable. Validate untrusted input at the boundary, preserve meaningful distinctions between absent and empty values, and make failures observable to callers. Release acquired resources on all exit paths. For retried writes, define which result becomes visible after a partial failure.
+- Follow the project's language, runtime, formatter and dependency conventions. Read its coding standards when writing or reviewing code. Put package-specific exceptions next to the affected package and record the reason for any narrowly scoped suppression.
+- Use configured automated checks for mechanical rules and behavior tests for domain invariants. Keep an adoption or documentation task within its scope when a recommended check has yet to be configured.
+
 ## Tools, roles and external actions
 
 Select a skill when its workflow fits the request. Keep a small task with one agent. Delegate independent work only when authorized, give each role a clear input and ownership boundary, then verify the integrated result. A role description supplies instructions. Enforce permissions with the actual session sandbox and approval settings.

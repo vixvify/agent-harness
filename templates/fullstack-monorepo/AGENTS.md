@@ -6,6 +6,10 @@ This overlay is a starting point for a repository with multiple workspace packag
 
 Resolve the workspace manager, lockfile, package graph and independently deployed units. Trace one user action across a client, its API, any schema or generated types and the service that persists the result.
 
+## Coding standards
+
+Keep package contracts explicit. In TypeScript packages, do not introduce explicit `any` and validate values crossing runtime boundaries. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Locate instructions at the root and in each affected subtree. Put package-only commands with the package. Edit the canonical contract before regenerating its outputs and inspect all consumers, including jobs or clients outside the import graph.

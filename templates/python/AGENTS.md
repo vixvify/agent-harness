@@ -6,6 +6,10 @@ This overlay is a starting point for a Python package, CLI or service. When adop
 
 Identify the supported interpreter, packaging tool, dependency groups and lock or constraints file. Resolve one real entry point from packaging metadata or launch configuration and follow its imports into the application.
 
+## Coding standards
+
+Keep public interfaces typed where supported and make resource ownership and import-time behavior explicit. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Keep import-time side effects visible. When changing a package path or resource, check execution from outside the source root in the supported environment. Include the installed entry point if users receive a wheel or image.

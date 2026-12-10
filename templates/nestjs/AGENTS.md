@@ -6,6 +6,10 @@ This overlay is a starting point for a NestJS service. When adopting it, merge w
 
 Start at the application bootstrap, root module and one controller. Follow its provider token into the implementation and storage adapter. Identify which setup function enables global pipes, guards, interceptors or error filters.
 
+## Coding standards
+
+In TypeScript files, do not introduce explicit `any`. Validate transport input before it reaches the business operation. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Keep module import/export and provider scope visible when adding a dependency. For a write spanning repositories, identify who starts the transaction and how both repositories receive its context.

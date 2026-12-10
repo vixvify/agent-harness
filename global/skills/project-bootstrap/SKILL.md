@@ -12,4 +12,6 @@ Identify the target repository, staged template directory and documentation scop
 3. Compare staged files with the target. Merge useful guidance into existing docs, omit irrelevant topics and check relative links. Review project-local skills and agent definitions individually before adoption. Preserve unrelated instructions and user edits.
 4. Verify the documented commands that can run locally in scope. Record which were only found in CI and why. Summarize the paths adopted, source evidence and remaining questions.
 
+When adopting coding standards, compare the overlay with existing contributor guidance, the effective compiler and lint configuration, and a representative source file. Keep the short rule in the applicable AGENTS.md and merge detailed examples into the project's existing standards page when available. If the template requests a stricter rule, identify it as proposed until adopted. Record whether CI enforces it and which paths it covers. Existing violations do not imply permission for a repository-wide rewrite.
+
 A bootstrap changes harness and documentation paths. Keep application changes and live environment setup separate from adoption.

@@ -60,6 +60,18 @@ Invoke a skill in a Codex chat with its dollar-prefixed name and a concrete targ
 | Review a specific concern | [database-review](global/skills/database-review/SKILL.md), [performance-review](global/skills/performance-review/SKILL.md), [security-review](global/skills/security-review/SKILL.md) |
 | Prepare a review handoff | [create-pr](global/skills/create-pr/SKILL.md) |
 
+## Where coding rules belong
+
+| Scope | Where to maintain it | Example |
+| --- | --- | --- |
+| A personal convention across repositories | [Global instructions](global/AGENTS.md) | Preserve public contracts and verify through an affected entry point. |
+| A rule for everyone working in one project | Project `AGENTS.md` with details in `docs/CODING_STANDARDS.md` | In TypeScript code, disallow new explicit `any` and validate external inputs before use. |
+| A rule for one package | The nearest package `AGENTS.md` and its package configuration | Browser packages must keep server-only imports out of the client bundle. |
+| A check that can run automatically | The project's existing compiler, linter, formatter, tests and CI | Enable the explicit-any lint rule at error level and run lint in CI for the affected files. |
+| A procedure used for one kind of task | The relevant `SKILL.md` | A review traces a changed contract into its callers and reports a concrete consequence. |
+
+Every overlay carries its own coding standards so the staged directory is usable on its own. Start with the stack's defaults, preserve existing team decisions, and record the exact checks available in the target project. For TypeScript, `noImplicitAny` diagnoses implicit types and `@typescript-eslint/no-explicit-any` catches written uses such as `as any`. Verify the effective settings for the files in question. [TypeScript compiler option](https://www.typescriptlang.org/tsconfig/noImplicitAny.html) · [typescript-eslint rule](https://typescript-eslint.io/rules/no-explicit-any/)
+
 ## Adopt a project overlay
 
 Choose the stack containing the primary application boundary. Each overlay is self-contained. The staging script also copies any project-local `.agents/skills` and `.codex/agents` supplied by that template.

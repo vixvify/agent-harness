@@ -6,6 +6,10 @@ This overlay is a starting point for a Go module or workspace. When adopting it,
 
 Inspect go.mod, any go.work, main packages, exported APIs and CI flags. Follow a command or handler into its package, context-aware I/O and cleanup path. Identify which package owns each invariant.
 
+## Coding standards
+
+Carry the caller's context through blocking operations and give concurrent work a defined lifetime. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 For concurrent work, document cancellation, channel close ownership and the signal that a goroutine has exited. For persistence, trace the same transaction through each write participating in the operation.

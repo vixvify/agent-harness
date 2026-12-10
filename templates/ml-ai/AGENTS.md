@@ -6,6 +6,10 @@ This overlay is a starting point for an ML pipeline or AI application. When adop
 
 First establish whether the project trains models or consumes an existing one. For training, trace data provenance, split assignment, transforms, checkpoint and metric. For an application, trace the request, retrieval or prompt construction, inference and output handling.
 
+## Coding standards
+
+Version the inference contract and keep evaluation data out of fitting and model selection. Apply the [coding standards](docs/CODING_STANDARDS.md) when writing or reviewing changes. Use the affected package's configured checks.
+
 ## Make and verify changes
 
 Record the grouping unit and which data selected thresholds or checkpoints. Compare serving and offline preprocessing and label order. Use synthetic or already approved fixtures and keep artifact identifiers separate from private data.
