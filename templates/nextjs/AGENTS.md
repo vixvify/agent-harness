@@ -12,6 +12,8 @@ In TypeScript files, do not introduce explicit `any`. Validate external data bef
 
 ## Make and verify changes
 
+When organizing a page, split components around state ownership, interaction lifecycle, reuse and server/client boundaries. Keep route-private UI close to the route. Use the [component splitting guide](docs/CODING_STANDARDS.md#when-to-split-a-component) for extraction decisions and a worked form example.
+
 Trace cache ownership before changing a fetch or invalidation call. Check whether a request is personalized, where the output is serialized and which layer can reuse it. Verify the route under the runtime mode affected by the change.
 
 For UI changes, cover first load, empty state and at least the changed interaction. For a mutation, revisit the route and check the displayed value against the backing fixture. Record the repository's actual dev, build and test scripts.
