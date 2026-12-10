@@ -73,6 +73,14 @@ Start with the user interaction and its state owner. Extract a component when th
 | Search results use URL filters | Load a filtered URL directly, change a filter and press Back. Check the field, visible results and URL together. |
 | A button opens a confirmation dialog | Open, act and dismiss using the keyboard. Check focus placement on entry and its destination after the dialog closes. |
 
+## TypeScript in everyday UI code
+
+- Narrow caught errors from `unknown` at the presentation boundary. Keep a machine-readable error code for UI decisions and localize the message separately.
+- Type component events from the control or component contract. Avoid a cast from a broadly typed target when the handler can read from its typed current target.
+- Use nullish defaults where zero, false or an empty string is meaningful. Validate route or search values before indexing a lookup or using a non-null assertion.
+- Handle every member of a known local union when rendering states. For a versioned response, validate unknown variants at the decoder first and route them to the product's fallback behavior.
+- When an external package has incomplete types, adapt its result once at the boundary. A double assertion or a lint suppression spread across components hides where the contract was established.
+
 ## Checks
 
 Run the repository's scoped lint, typecheck and route/UI tests. In TypeScript projects using typescript-eslint, `@typescript-eslint/no-explicit-any` checks written `any`. TypeScript's `noImplicitAny` catches inference gaps. Inspect the effective configs before claiming enforcement. Verify the changed route in the affected mode, including a stale or failed response when relevant.

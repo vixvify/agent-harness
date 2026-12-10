@@ -55,6 +55,14 @@
 | An order service publishes a notification | A simulated commit/delivery interruption and repeated job delivery yield one durable order and the documented number of notifications. |
 | A module switches repository implementation | The production-like module graph resolves the token once, the transaction rolls back on failure and the public error shape stays stable. |
 
+## Service code and TypeScript conventions
+
+- Use a command or options object when multiple positional identifiers or flags can be swapped at a call site. Name actor, target and tenant explicitly if all three share the same primitive type.
+- Keep ORM entity types and web framework request objects out of domain rules when those rules are also called from queues or scheduled jobs. Pass validated values with the minimum relevant fields.
+- Model a service result with the data its caller needs. Distinguish an accepted command, a completed mutation and a missing record. Avoid returning a bare success flag when clients need to act on the reason.
+- Handle a known union of domain failures exhaustively at the transport boundary. Narrow caught errors before accessing provider-specific fields. Avoid non-null assertions to bypass missing injection or lookup results.
+- Keep concurrent side effects explicit. An async callback passed to an iteration helper may leave writes unawaited. Choose sequential iteration for ordered writes and bounded parallel work for independent operations.
+
 ## Checks
 
 Run the service package's configured formatter, lint, typecheck and affected suites. For TypeScript, check both implicit and explicit `any` in the compiler and linter configuration. Pair a service test for the rule with an HTTP or job-level test when wiring changes. For example, verify that invalid input is rejected before persistence through the same global pipes used at bootstrap.

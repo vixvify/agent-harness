@@ -61,6 +61,14 @@
 | A job times out after a successful write | Redeliver the same synthetic job. Observe the stored result and the number of user-visible side effects. |
 | A new release requires an additional column | An old reader still works on the expanded schema, the backfill resumes and the new reader handles an incomplete batch. |
 
+## Day-to-day review decisions
+
+- Reduce nesting by handling preconditions at the boundary. Keep cleanup visible when an early return occurs after acquiring a resource.
+- Keep collection transforms readable. If a compact expression hides mutation, exception behavior or several independent decisions, name the steps so failures and intermediate values can be inspected.
+- Avoid work at import or module-load time that opens connections, reads private configuration or starts background jobs. Put ownership at the program entry point unless the public contract explicitly requires another lifecycle.
+- Decide which caller owns formatting, persistence and transport conversion. A reusable domain function should not require a web request or print a message merely to compute a result.
+- When retiring code, inspect callers outside the current build, including scheduled workers, public imports and historical data readers. Remove dead flags, imports and obsolete tests together once the compatibility window closes.
+
 ## Review and verification
 
 Use the formatter and checks configured for the affected files. Test a user-visible success case and the failure or boundary most likely to regress. For example, a timed-out job that may already have persisted a result needs a retry test against the stored state. Keep fixtures isolated and control time when asserting expiry. Record the actual command, scope and outcome.

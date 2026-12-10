@@ -56,6 +56,14 @@
 | An adapter caches a byte slice supplied by a caller | Mutate the original buffer after insertion and check that the documented ownership contract holds. |
 | A lookup starts wrapping database errors | Existing callers can still distinguish missing records from timeouts using the supported error contract. |
 
+## Readable implementation choices
+
+- Keep the normal path visible by returning early on errors. Use a small helper when it names an operation and gives resource acquisition and cleanup a clear scope.
+- Name interfaces for the behavior their consumers need. Add a new interface when it narrows a boundary or supports a real alternative. Repeating every method of a concrete implementation increases the maintenance surface.
+- Prefer explicit parameters to context values for business inputs. Use context values for request-scoped metadata that follows call chains and use collision-resistant keys for package-owned values.
+- Prefer standard encoders, readers and writers for their documented semantics. Use a narrow streaming interface where a function performs sequential I/O so tests can supply small in-memory inputs.
+- Write package and symbol documentation for observable ownership, errors and concurrency guarantees. Include examples when the safe order to construct, use and close a resource is easy to miss.
+
 ## Checks
 
 Format changed Go files with the project's Go formatter. Run tests for the affected packages with the same module, tags and flags used by CI. Use table-driven cases for meaningful input variations. Verify goroutine shutdown with signals and bounded waits. Run the race detector for shared-state changes on a supported target, and database integration tests when the invariant depends on the engine.

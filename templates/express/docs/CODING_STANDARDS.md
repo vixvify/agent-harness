@@ -55,6 +55,14 @@
 | A large export streams rows | A fixture completes normally, another closes early, and the source releases its cursor in both cases. |
 | Session storage is replaced | An existing test client stays authenticated across requests, logout invalidates access, and a second client receives an independent session. |
 
+## JavaScript and TypeScript implementation choices
+
+- Keep parsing functions small enough to use in isolation. For example, a page-size parser should accept the raw query shape and return a bounded integer or a validation result that the handler can translate.
+- Keep transport names out of domain APIs. A service that needs a tenant ID and a validated filter should accept those values directly so a worker can call it without fabricating `req` and `res`.
+- Use nullish defaults where zero and false are valid inputs. Narrow optional request state after the middleware that establishes it. Keep TypeScript assertions at verified boundaries and avoid double casts.
+- Return the promise for work the middleware chain depends on. Avoid fire-and-forget writes in array callbacks and test setup. For deliberately backgrounded work, give it durable ownership and an observable outcome.
+- Keep route groups cohesive around a resource or operation. Split a large router where mount prefixes, authorization policy or lifecycle differ, and test the resulting registration order.
+
 ## Checks
 
 Run the package's configured lint, typecheck for TypeScript, and mounted-app HTTP suite. For TypeScript projects using typescript-eslint, verify explicit `any` is covered alongside the compiler's implicit-any checks. Exercise one accepted and one rejected request, including session continuity if relevant. Confirm denied writes leave fixture data intact.

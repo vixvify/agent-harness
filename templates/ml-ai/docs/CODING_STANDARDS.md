@@ -56,6 +56,14 @@
 | The serving loader switches tokenizers | A synthetic example yields compatible token IDs or the intended documented difference. The manifest ties each result to the precise model/tokenizer pair. |
 | An AI application changes its structured output | Valid, truncated, malformed and empty fixture outputs reach the documented caller outcomes without a live provider call. |
 
+## Maintainable pipeline code
+
+- Give a transformation a named input schema and a defined output schema. Use explicit axis, label and feature names around reshapes or joins where a numerically valid array can have the wrong meaning.
+- Separate fit-time state changes from transformations applied to new data. A loader used by evaluation or serving must not silently refit encoders from the incoming batch.
+- Keep randomness under an explicit run or component seed when reproducibility is required. Avoid a helper resetting global random state midway through an experiment.
+- Give stages explicit inputs, output locations and completion criteria. Reusing a cached dataset or embedding requires matching the source revision and transformation configuration.
+- Scope notebooks to exploration and reporting when the same workflow is required in CI or serving. Move reusable code into an importable module and verify the notebook and application resolve the same implementation.
+
 ## Checks
 
 Use small synthetic examples to verify shape, empty input, label order and evaluation/serving parity. For a retrieval application, include a no-result case. For training changes, compare against an identified baseline on the same split and metric with sample counts. Reserve expensive or external runs for the requested evaluation. Apply the language formatter, lint and type checks already configured for pipeline or serving code.

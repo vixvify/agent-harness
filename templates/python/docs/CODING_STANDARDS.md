@@ -56,6 +56,14 @@
 | A batch request is canceled midway | Tasks finish cleanup, sessions close, cancellation reaches the caller and no unowned work persists. |
 | A library gains a CLI alias | The built distribution installs the alias in a clean environment and emits parseable output from outside the source tree. |
 
+## Maintainable implementation choices
+
+- Keep decorators transparent to introspection and preserve the wrapped signature or metadata where framework registration, CLI help or tooling relies on it.
+- Use comprehensions for straightforward mappings and filters. Move parsing, error handling or multiple side effects into a named loop when readers need to see their order.
+- Make dependency lifetimes explicit. An argument default evaluated during module import can retain a stale timestamp or a shared client. Choose construction time according to the contract.
+- Avoid hidden global settings in helpers used by libraries and tests. Pass the small subset of resolved configuration the function needs and cover the default only at its owner.
+- When two functions share code, compare their exception behavior and input semantics before factoring. A helper used for both interactive validation and batch imports may need different failure policies.
+
 ## Checks
 
 Run the configured formatter, linter, type checker and affected tests using the supported interpreter and environment. Use temporary paths and deterministic fixtures. For a CLI or packaging change, exercise the installed entry point from outside the checkout and assert observable output, errors and exit status.

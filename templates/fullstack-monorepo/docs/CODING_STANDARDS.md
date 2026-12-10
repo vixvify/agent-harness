@@ -56,6 +56,14 @@
 | A database field is made required | An old worker can run during expansion, the backfill can resume after interruption and the constraint is applied only after no missing rows remain. |
 | A package moves a public export | A downstream production build imports through the supported entry point from the packed artifact. CI selects the consumer even if its source did not change. |
 
+## TypeScript contracts and shared UI
+
+- Export narrow data contracts and use type-only imports where a consumer needs no runtime implementation. Verify emitted code and the actual package exports when node and browser builds resolve them differently.
+- For independently released clients, decode unfamiliar input once at the adapter. Inside the package use a discriminated union of supported cases. Avoid casts through `unknown` to force a newer shape into older data.
+- Keep generated and hand-maintained types visibly separate. A generated optional field must be narrowed where the caller needs it. Fix incorrect optionality at the schema owner and regenerate dependents.
+- Keep product-specific UI composition near its feature. Promote components to a shared package when separate consumers need the same interaction, accessibility and styling contract. Check both keyboard behavior and bundle dependencies when promoting a primitive.
+- Apply lint and typecheck to exports, examples or consumer fixtures that exercise a package's supported API. Internal compilation alone can pass while published declarations reference a private alias.
+
 ## Checks
 
 Format and lint with the affected package configuration. In TypeScript workspaces, inspect both implicit-any compiler checks and the linter's explicit-any rule. Build or typecheck downstream consumers of changed exports, regenerate derived clients with the established command, and verify a real producer/consumer boundary. Include runtime-only consumers such as jobs even if the package graph omits them.
