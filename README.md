@@ -42,7 +42,7 @@ On a fresh install, look for `Applied ... file changes`. On a repeat run, review
 | Installed content | Default destination and merge behavior |
 | --- | --- |
 | [Global instructions](global/AGENTS.md) | A marked block appended to the nonempty `AGENTS.override.md`, otherwise to `AGENTS.md`, under the selected Codex home. |
-| [11 personal skills](global/skills) | Missing files copied to `$HOME/.agents/skills/<name>/`. A same-name folder under the selected Codex home's `skills/` skips the whole legacy skill. |
+| [Personal skills](global/skills) | Missing files copied to `$HOME/.agents/skills/<name>/`. A same-name folder under the selected Codex home's `skills/` skips the whole legacy skill. |
 | [8 custom roles](global/agents) | Missing TOML files copied into `agents/` under the selected Codex home. Read-only role instructions rely on session permissions for enforcement. |
 | [Agent limits](config/agent-limits.toml.example) | Appends `[agents]` with `max_threads = 4` and `max_depth = 1` only when the config has no standalone word `agents`, including comments. |
 
@@ -50,7 +50,14 @@ The Codex home defaults to `CODEX_HOME` when set, otherwise `$HOME/.codex`. Use 
 
 ## Use a skill
 
-Invoke a skill in a Codex chat with its dollar-prefixed name and a concrete target. For example, “$fix-bug เมื่อบันทึกแล้วเปิดหน้าเดิม ข้อมูลกลับเป็นค่าเก่า ช่วยไล่จากหน้าแก้ไขถึงจุดอ่านข้อมูลและเพิ่ม regression test” gives the agent both a visible failure and a path to verify.
+Invoke a skill by its dollar-prefixed name and a concrete target, or describe the desired outcome in ordinary language. Choose the primary workflow by the change the user wants.
+
+| Request | Primary skill | Deliverable |
+| --- | --- | --- |
+| An expiring coupon stops working a day early. Fix it and cover the boundary. | `fix-bug` | Correct existing behavior and demonstrate the regression. |
+| The expiry fix is already in place. Add coverage for the last valid day. | `write-tests` | Change tests and fixtures for the supplied implementation. |
+| Support stacking two coupons and add tests for the new rule. | `implement-feature` | Deliver the new contract and its tests together. |
+| Review the coupon diff for regressions and missing tests. Report findings only. | `code-review` | Return evidence and test gaps with source locations. |
 
 | Task | Global skills |
 | --- | --- |
@@ -59,6 +66,8 @@ Invoke a skill in a Codex chat with its dollar-prefixed name and a concrete targ
 | Verify behavior or review a diff | [write-tests](global/skills/write-tests/SKILL.md), [code-review](global/skills/code-review/SKILL.md) |
 | Review a specific concern | [database-review](global/skills/database-review/SKILL.md), [performance-review](global/skills/performance-review/SKILL.md), [security-review](global/skills/security-review/SKILL.md) |
 | Prepare a review handoff | [create-pr](global/skills/create-pr/SKILL.md) |
+| Diagnose a failing build, container, CI job or deployment | [devops-debugging](global/skills/devops-debugging/SKILL.md) |
+| Review a multi-service flow, retry or partial failure | [system-integration-review](global/skills/system-integration-review/SKILL.md) |
 
 ## Where coding rules belong
 
@@ -74,7 +83,9 @@ Every overlay carries its own coding standards so the staged directory is usable
 
 ## Adopt a project overlay
 
-Choose the stack containing the primary application boundary. Each overlay is self-contained. The staging script also copies any project-local `.agents/skills` and `.codex/agents` supplied by that template.
+Choose the stack containing the primary application boundary. Stage-Project combines the stack with the [shared project documentation](shared/docs) into a self-contained directory. It stages the [session review skill](shared/web/.agents/skills/auth-session-review/SKILL.md) for Next.js, NestJS, Express and full-stack workspaces. Pass `-IncludeWebAuth` for a Go, Python or other service that also owns web sessions.
+
+Use the staged project instruction file to choose the relevant page. Domain rules, developer setup, known failures and ADRs have one shared source. The [ML project guide](templates/ml-ai/AGENTS.md) routes dataset work, training runs, artifact contracts and retrieval quality to their own records. Its engineer implements an assigned change and its auditor independently reviews evaluation evidence. Select a custom role only for authorized delegation. Roles inherit the parent sandbox and approval settings. [Codex subagents](https://developers.openai.com/codex/subagents)
 
 | Stack | Primary evidence to capture |
 | --- | --- |
@@ -98,14 +109,14 @@ $stage
 
 Open the target project in Codex and give it the printed path. Example request to paste into chat (replace the bracketed path):
 
-> $project-bootstrap ใช้ overlay ที่ [staging path] กับโปรเจกต์นี้ อ่าน AGENTS.md เดิม, lockfile, scripts และ CI ก่อน แล้วรวมเฉพาะคำสั่งและข้อกำหนดที่ยืนยันได้ลงในเอกสาร ตรวจลิงก์และรายงานว่ารันคำสั่งไหนผ่านแล้ว
+> $project-bootstrap Adapt the overlay at [staging path] to this project. Reconcile existing instructions, lockfiles and CI. Document verified commands, check local links and identify which commands actually ran.
 
 For an existing checkout, reconcile overlapping files individually and inspect the diff. For a new project, keep confirmed plans distinct from implemented behavior. The template pages describe which evidence to collect. An install command for the target application belongs there only after its dependency manager and working directory have been established.
 
 ## Update or recover
 
-Rerun the preview after updating this checkout. The installer preserves an existing complete instruction block and differing skill or role files. Compare those files with their sources above and merge intended changes manually. Back up the current installed versions before a manual merge. Project overlays are updated by staging a new copy and comparing it with the project's adapted docs.
+For globals, preview with `-Update -WhatIf`. The installer compares incoming, installed and last recorded hashes before replacing owned content. Review every conflict and use the receipt to preview a rollback. Project overlays are updated by staging a new copy and merging it with the project's adapted docs. [Update and recovery commands](docs/SYNC.md)
 
-The installer saves originals of existing files it changes under `<CodexHome>/harness-backups/<run>/`. A normal apply failure triggers rollback. For manual recovery, inspect the warning and backup, compare against any edits made since installation, then restore the affected originals. New files have no backup entry. Use the preview or apply output to identify newly installed files before removing any. Keep backups private because they may contain prior configuration.
+For automated checks, use the [validation guide](docs/VALIDATION.md). For repeatable agent tasks and comparison criteria, see [behavioral evaluation](evals/README.md). To check native skill discovery on a local CLI, run `python evals/discover.py` with Python 3.11+, PowerShell and a Codex executable. It reads the installed CLI catalog in disposable projects using local stdio and never sends a model prompt.
 
 For external integrations, see [optional MCP setup](docs/MCP.md). For Codex discovery rules, see the [skill guide](https://developers.openai.com/codex/skills) and [instruction guide](https://developers.openai.com/codex/guides/agents-md).

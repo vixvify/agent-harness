@@ -1,0 +1,24 @@
+name: Validate agent harness
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate repository structure
+        run: python tests/validate_harness.py
+      - name: Test installation and staging with an offline CLI fixture
+        run: ./tests/Test-Harness.ps1 -UseFixtureCli -PythonCommand (Get-Command python -CommandType Application | Select-Object -First 1).Source
+      - name: Test sync and rollback with an offline CLI fixture
+        run: ./tests/Test-Sync.ps1

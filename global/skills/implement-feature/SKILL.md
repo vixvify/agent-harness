@@ -1,6 +1,6 @@
 ---
 name: implement-feature
-description: "Implement a new or changed product behavior across its existing entry point, data model and consumers."
+description: "Deliver newly requested product behavior or an intentional contract change, including the tests that demonstrate it. Use fix-bug for behavior that already should work."
 ---
 
 # Implement Feature

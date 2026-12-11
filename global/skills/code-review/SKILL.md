@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review a specified diff for actionable correctness, compatibility and regression findings with source locations."
+description: "Inspect a specified change and report correctness, compatibility and test gaps. Use for findings-only requests, including reviews of bug fixes or new tests. Keep files unchanged."
 ---
 
 # Code Review

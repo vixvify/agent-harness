@@ -1,9 +1,11 @@
 ---
 name: write-tests
-description: "Add focused regression or behavior tests with the project's runner, fixtures and real public interfaces."
+description: "Add or repair tests when test coverage is the deliverable, including regression coverage for an already-applied fix. Use fix-bug when the application still needs repair."
 ---
 
 # Write Tests
+
+For a tests-only request, keep edits in the test suite, its fixtures and relevant test configuration. If a new assertion reveals a product defect, report the failing case and its evidence for a separate repair. Preserve the expected behavior in the assertion.
 
 Name the failure the test should detect and the observable outcome it should protect. Inspect the nearest comparable test, its runner configuration and how CI selects it. A test passing locally has limited value if CI never collects the file.
 

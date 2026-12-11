@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: "Diagnose and repair reported incorrect application behavior using a local regression case or supplied evidence."
+description: "Restore expected application behavior when it is broken. Own the production fix and its regression test together, including requests to fix a bug and add tests."
 ---
 
 # Fix Bug
