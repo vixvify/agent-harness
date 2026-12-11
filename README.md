@@ -83,6 +83,8 @@ Every overlay carries its own coding standards so the staged directory is usable
 
 ## Adopt a project overlay
 
+For a new project, consult the optional [folder structure examples](examples/folder-structures/README.md) to compare layouts. They stay in this repository when staging an overlay. Record the chosen paths in the project’s own architecture guide after adoption.
+
 Choose the stack containing the primary application boundary. Stage-Project combines the stack with the [shared project documentation](shared/docs) into a self-contained directory. It stages the [session review skill](shared/web/.agents/skills/auth-session-review/SKILL.md) for Next.js, NestJS, Express, Elysia and full-stack workspaces. Pass `-IncludeWebAuth` for a Go, Python or other service that also owns web sessions.
 
 Use the staged project instruction file to choose the relevant page. Domain rules, developer setup, known failures and ADRs have one shared source. The [ML project guide](templates/ml-ai/AGENTS.md) routes dataset work, training runs, artifact contracts and retrieval quality to their own records. Its engineer implements an assigned change and its auditor independently reviews evaluation evidence. Select a custom role only for authorized delegation. Roles inherit the parent sandbox and approval settings. [Codex subagents](https://developers.openai.com/codex/subagents)

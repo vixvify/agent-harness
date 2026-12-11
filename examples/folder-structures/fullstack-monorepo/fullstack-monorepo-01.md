@@ -1,0 +1,164 @@
+# fullstack-monorepo-01 — Bangmod Guesser directory snapshot
+
+Use this when the UI, HTTP endpoints and persistence belong to one full-stack Next.js application. The reference has one root package, App Router routes under `src/app`, server code inside feature folders and Prisma at the root. Preserve that shape when matching the reference. Its test directories retain some older layer names.
+
+The tree below contains all 154 Git-tracked directories at commit `af8017fb3f98ffac82e469fb9e4091280370e1c3`, including migration IDs, route groups and dynamic segments. Indentation denotes parenthood. Files are omitted from this directory snapshot. [Pinned Bangmod Guesser tree](https://github.com/vixvify/bangmod-guesser/tree/af8017fb3f98ffac82e469fb9e4091280370e1c3)
+
+```text
+.github/
+  workflows/
+docs/
+e2e/
+  helpers/
+prisma/
+  migrations/
+    20260922112130_init_better_auth/
+    20260930171943_add_gameplay_tables/
+    20260930181621_fix_gameplay_table/
+    20261001030706_fix_enum_type/
+    20261002000000_add_better_auth_admin/
+    20261008092150_add_inactive_user_status/
+    20261106105933_add_image_number_to_game_round/
+    20261107154238_add_game_round_location_image_fk/
+    20261110000000_add_round_started_at/
+    20261115000000_one_playing_game_per_user/
+    20261117000000_nullable_round_location/
+    20261117070401_remove_user_status/
+    20261118000000_add_user_ban_started_at/
+  types/
+public/
+  audio/
+  images/
+  logo/
+scripts/
+src/
+  app/
+    (auth)/
+      forgot-password/
+      login/
+      register/
+      reset-password/
+    admin/
+      locations/
+        [id]/
+          edit/
+        create/
+      users/
+    api/
+      auth/
+        [...all]/
+      dashboard/
+        games/
+      games/
+        [id]/
+          current-round/
+          exit/
+          rounds/
+            [questionNumber]/
+              encrypted-image/
+              guess/
+              result/
+          summary/
+          terminate/
+        active/
+      leaderboard/
+      locations/
+        [id]/
+          images/
+            [imageNumber]/
+      profile/
+      session/
+        forgot-password/
+        google/
+        login/
+        logout/
+        register/
+        reset-password/
+      users/
+        [id]/
+    game/
+      [gameId]/
+        round-score/
+        summary/
+    leaderboard/
+    profile/
+      [userId]/
+  features/
+    auth/
+      components/
+      server/
+        email-templates/
+    dashboard/
+      components/
+      server/
+    game/
+      components/
+      hooks/
+      server/
+    home/
+      components/
+    images/
+      server/
+    leaderboard/
+      components/
+      server/
+    locations/
+      components/
+      server/
+    profile/
+      components/
+      server/
+    settings/
+      components/
+    users/
+      components/
+      server/
+  shared/
+    components/
+      layout/
+      ui/
+    config/
+    errors/
+    hooks/
+    lib/
+      security/
+    routes/
+    types/
+tests/
+  components/
+    admin/
+    app/
+    auth/
+    game/
+    home/
+    hooks/
+    layout/
+    leaderboard/
+    profile/
+    ui/
+  fixtures/
+  helpers/
+  integration/
+    api/
+    repositories/
+  mocks/
+  unit/
+    app/
+      api/
+        users/
+          [id]/
+    core/
+      constants/
+      schema/
+      service/
+    hooks/
+    infrastructure/
+      repositories/
+    lib/
+    prisma/
+    routes/
+    shared/
+    store/
+```
+
+For a game operation, start at the route handler in `src/app/api/games/`, follow the implementation in `src/features/game/server/`, then check the corresponding API and repository suites under `tests/integration/`. Shared UI and cross-feature utilities live under `src/shared/`. Root entry files such as `package.json`, `playwright.config.ts` and `vitest.config.mts` control the single checkout. Use this snapshot as a reference when deciding where work belongs; migration IDs and historical test groups describe this particular repository.
