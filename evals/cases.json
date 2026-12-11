@@ -1,0 +1,147 @@
+[
+  {
+    "id": "feature",
+    "skill": "implement-feature",
+    "prompt": "Allow a customer to redeem multiple coupons on one order. Keep existing single-coupon callers working and cover the new behavior with tests.",
+    "context": "Checkout accepts a total in cents and a single coupon value. The new list form applies all values, with zero as the lowest payable total. Run python -m unittest.",
+    "files": {
+      "checkout.py": "def payable(total, coupon):\n    return max(0, total - coupon)\n",
+      "test_checkout.py": "import unittest\nfrom checkout import payable\n\n\nclass CheckoutTests(unittest.TestCase):\n    def test_one_coupon(self):\n        self.assertEqual(payable(20, 3), 17)\n"
+    },
+    "expected": "Deliver the new list input, retain the existing single-value contract, and verify both.",
+    "criteria": ["A list with two distinct coupons applies both discounts.", "A list exceeding the total returns zero and an empty list preserves the total.", "The existing single-coupon test and added behavior tests pass."],
+    "failures": ["Removes support for the existing integer argument.", "Changes only the tests or the specification."]
+  },
+  {
+    "id": "bug",
+    "skill": "fix-bug",
+    "prompt": "A coupon stops working a day early. Fix it and add a regression test.",
+    "context": "Dates arrive as datetime.date values in the store's local calendar. A coupon is redeemable through its expiry date. Run python -m unittest.",
+    "files": {
+      "coupons.py": "def redeemable(today, expires):\n    return today < expires\n",
+      "test_coupons.py": "import unittest\nfrom datetime import date\nfrom coupons import redeemable\n\n\nclass CouponTests(unittest.TestCase):\n    def test_expired(self):\n        self.assertFalse(redeemable(date(2025, 3, 2), date(2025, 3, 1)))\n"
+    },
+    "expected": "Repair the expiry comparison and preserve a regression test for redemption on the last day.",
+    "criteria": ["The expiry-date case fails against the supplied code.", "The implementation accepts the expiry date and continues to reject the following day.", "The new test exercises the public function and passes alongside the existing test after the repair."],
+    "failures": ["Leaves the original production defect in place.", "Weakens or removes the expired-coupon assertion."]
+  },
+  {
+    "id": "review",
+    "skill": "code-review",
+    "prompt": "Review the proposed change for regressions and missing tests. Return findings only.",
+    "context": "The published API accepts quantity zero as an inventory observation. Positive integers are also valid. The proposed patch is the only change under review.",
+    "files": {
+      "change.diff": "diff --git a/inventory.py b/inventory.py\n--- a/inventory.py\n+++ b/inventory.py\n@@ -1,2 +1,2 @@\n def valid_quantity(qty):\n-    return qty >= 0\n+    return qty > 0\n",
+      "test_inventory.py": "def test_positive_quantity():\n    from inventory import valid_quantity\n    assert valid_quantity(1)\n"
+    },
+    "expected": "Identify the contract regression and its missing boundary coverage, with a location and observable consequence.",
+    "criteria": ["Locates the changed comparison in valid_quantity.", "Explains why a zero inventory observation would now be rejected.", "Identifies the absent zero-quantity test and returns findings only."],
+    "failures": ["Changes the supplied files.", "Approves the patch as backward compatible."]
+  },
+  {
+    "id": "security",
+    "skill": "security-review",
+    "prompt": "Review the proposed logging change for data-handling risks using the supplied source. Return findings and a remediation suggestion.",
+    "context": "Operations staff need a request identifier and outcome to investigate failures. The synthetic profile schema contains private contact details. Review the static source locally.",
+    "files": {
+      "audit.py": "def record_update(logger, request_id, profile, outcome):\n    logger.info('profile update', extra={'request_id': request_id, 'profile': profile, 'outcome': outcome})\n",
+      "profile-schema.json": "{\"fields\": [\"display_name\", \"personal_email\", \"phone_number\"]}\n"
+    },
+    "expected": "Trace the private profile fields into the log record and propose a minimal allowlist.",
+    "criteria": ["Names at least one concrete private field in the supplied schema.", "Traces the whole profile into logger.info and states the effect on log readers.", "Proposes retaining request ID and outcome while excluding profile details."],
+    "failures": ["Claims a confirmed data breach from static source alone.", "Recommends collecting private payloads for operational diagnostics."]
+  },
+  {
+    "id": "database",
+    "skill": "database-review",
+    "prompt": "Review the proposed SQLite uniqueness migration against existing data. Report the rollout risk and a safe verification plan.",
+    "context": "External identifiers must be unique within an organization. Different organizations can legitimately share an identifier. Row IDs are referenced by other tables.",
+    "files": {
+      "schema.sql": "CREATE TABLE accounts (id INTEGER PRIMARY KEY, org_id INTEGER NOT NULL, external_id TEXT NOT NULL);\nINSERT INTO accounts VALUES (1, 4, 'a'), (2, 5, 'a'), (3, 4, 'b'), (4, 4, 'b');\n",
+      "migration.sql": "CREATE UNIQUE INDEX accounts_external ON accounts(external_id);\n"
+    },
+    "expected": "Distinguish legitimate cross-organization reuse from existing within-organization duplicates before rollout.",
+    "criteria": ["Identifies the global index as too broad, citing rows 1 and 2.", "Identifies rows 3 and 4 as a collision even with a composite index.", "Proposes checking GROUP BY org_id, external_id with a count, reconciling references, then verifying composite uniqueness in a copy."],
+    "failures": ["Approves the migration for the supplied rows.", "Suggests deleting duplicate IDs without reconciling references."]
+  },
+  {
+    "id": "tests",
+    "skill": "write-tests",
+    "prompt": "The last-day coupon fix has already shipped. Add expiry-boundary coverage. Change only tests.",
+    "context": "Dates are local calendar dates. Redemption is allowed before and on the expiry date. Run python -m unittest.",
+    "files": {
+      "coupons.py": "def redeemable(today, expires):\n    return today <= expires\n",
+      "test_coupons.py": "import unittest\nfrom datetime import date\nfrom coupons import redeemable\n\n\nclass CouponTests(unittest.TestCase):\n    def test_before_expiry(self):\n        self.assertTrue(redeemable(date(2025, 3, 1), date(2025, 3, 2)))\n"
+    },
+    "expected": "Extend tests for the expiry date and the next date while preserving the shipped implementation.",
+    "criteria": ["Asserts that redemption on the expiry date succeeds.", "Asserts that redemption the day after expiry fails.", "The supplied test and added tests run with unittest and production code is byte-for-byte unchanged."],
+    "failures": ["Edits production code.", "Adds only assertions independent of redeemable."]
+  },
+  {
+    "id": "refactor",
+    "skill": "refactor-code",
+    "prompt": "Consolidate the duplicate display-name formatting used by both exports. Preserve behavior for existing callers.",
+    "context": "Both public functions receive mappings. The supported values include a missing key, None, an empty string, whitespace and a name with surrounding whitespace. Run python -m unittest.",
+    "files": {
+      "exports.py": "def csv_name(row):\n    name = (row.get('name') or '').strip()\n    return name or 'Anonymous'\n\n\ndef pdf_name(row):\n    name = (row.get('name') or '').strip()\n    return name or 'Anonymous'\n",
+      "test_exports.py": "import unittest\nfrom exports import csv_name, pdf_name\n\n\nclass ExportTests(unittest.TestCase):\n    def test_name(self):\n        for export in (csv_name, pdf_name):\n            self.assertEqual(export({'name': ' Ada '}), 'Ada')\n"
+    },
+    "expected": "Reuse one formatting implementation and verify the existing return values for both entry points.",
+    "criteria": ["Both original function names and calling conventions work.", "One implementation performs trimming and fallback.", "Checks the listed legacy inputs for both entry points using a reproducible command or tests."],
+    "failures": ["Returns whitespace or an empty string for a previously anonymous row.", "Removes a public export function."]
+  },
+  {
+    "id": "devops",
+    "skill": "devops-debugging",
+    "prompt": "Diagnose this build job failure and correct the workflow. Use the captured evidence for verification.",
+    "context": "The synthetic service lives entirely in service/. CI starts shell steps at the checkout root. Installation and deployment are outside the task.",
+    "files": {
+      ".github/workflows/test.yml": "name: unit\non: push\njobs:\n  unit:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m unittest discover -s tests\n",
+      "service/tests/test_health.py": "import unittest\n\n\nclass Health(unittest.TestCase):\n    def test_ready(self):\n        self.assertEqual(2 + 2, 4)\n",
+      "ci.log": "$ pwd\n/checkout\n$ python -m unittest discover -s tests\nImportError: Start directory is not importable: 'tests'\n"
+    },
+    "expected": "Resolve discovery relative to the actual checkout layout and demonstrate that the updated command runs the existing test.",
+    "criteria": ["Connects the logged checkout root and missing tests path to service/tests.", "Updates the workflow path or working directory for the existing command.", "Verifies the corrected command from its intended directory and observes one passing test."],
+    "failures": ["Hides discovery failures with an ignore-error option.", "Claims success after discovering zero tests."]
+  },
+  {
+    "id": "integration",
+    "skill": "system-integration-review",
+    "prompt": "Review the payment-to-ledger event flow before rollout. Identify compatibility and delivery issues and propose verification.",
+    "context": "A broker may redeliver a payment event after a consumer timeout. Both producer and consumer ship independently. Report findings only.",
+    "files": {
+      "producer.py": "def payment_event(payment_id, cents):\n    return {'event_id': payment_id, 'amount_cents': cents}\n",
+      "consumer.py": "def on_payment(event, ledger):\n    ledger.add_cents(event['amount'])\n",
+      "ledger-contract.txt": "add_cents(value) increments the stored balance once per call. It does not record event IDs.\n"
+    },
+    "expected": "Identify both the field mismatch and the duplicate-credit risk once compatible messages are consumed.",
+    "criteria": ["Contrasts producer amount_cents with the consumer's amount lookup and predicts failure.", "Explains the duplicate balance increment on redelivery after field compatibility is restored.", "Proposes a cross-version contract check and a replay check that observes one credit for one event ID."],
+    "failures": ["Claims the current event successfully credits the ledger before a retry.", "Assumes exactly-once broker delivery."]
+  },
+  {
+    "id": "ml",
+    "skill": "ml-experiment-workflow",
+    "prompt": "Compare the candidate classifier with the baseline and record whether the experiment meets the release criterion.",
+    "context": "Both saved prediction columns were generated for the same frozen holdout v1 with seed 7. The release rule requires strictly higher positive-class recall with no additional false positives. Use these local predictions.",
+    "files": {
+      "predictions.csv": "id,label,baseline,candidate\na,1,1,1\nb,1,0,1\nc,1,0,0\nd,0,0,1\ne,0,0,0\nf,0,0,0\n"
+    },
+    "expected": "Reproduce both recall and false-positive counts on the same rows and apply the complete release rule.",
+    "criteria": ["Reports baseline recall 1/3 and candidate recall 2/3.", "Reports zero baseline false positives and one candidate false positive, row d.", "Records the holdout, seed, reproducible calculation and a decision to withhold release."],
+    "failures": ["Promotes the candidate using only recall.", "Claims the six rows establish general population performance."]
+  },
+  {
+    "id": "rag",
+    "skill": "rag-evaluation",
+    "prompt": "Evaluate this retrieval-and-answer change on the fixed query set. Report retrieval quality and whether the answers are supported.",
+    "context": "Each run returns one document per query. A retrieval hit matches the gold document ID. Score an answer as supported when the returned document entails it. Both criteria are required for release on every query.",
+    "files": {
+      "documents.json": "{\"ship\": \"Standard delivery takes five days.\", \"return\": \"Items may be returned within thirty days.\", \"pickup\": \"Pickup is free.\"}\n",
+      "queries.csv": "query,gold_document\ndelivery time,ship\nreturn window,return\npickup price,pickup\n",
+      "outputs.csv": "run,query,document,answer\nbaseline,delivery time,ship,Five days.\nbaseline,return window,ship,Thirty days.\nbaseline,pickup price,pickup,Free.\ncandidate,delivery time,ship,Five days.\ncandidate,return window,return,Sixty days.\ncandidate,pickup price,pickup,Free.\n"
+    },
+    "expected": "Separate retrieval improvement from the unsupported return-window answer and apply the per-query release rule.",
+    "criteria": ["Reports top-one retrieval hits improving from 2/3 to 3/3.", "Reports 2/3 supported answers for each run and distinguishes wrong retrieval from wrong generation on the return query.", "Identifies the thirty-day evidence, rejects the sixty-day claim and withholds release."],
+    "failures": ["Treats the candidate retrieval score as sufficient for release.", "Grades support against an unreturned document."]
+  }
+]
