@@ -4,6 +4,7 @@ Use a record for each supported artifact set or provider-backed model. Identify 
 
 | Boundary | What a caller needs |
 | --- | --- |
+| Architecture | Identify the model components and data flow from the implementation or artifact manifest. Record trainable versus frozen parts and runtime dependencies. For a hosted model, record the provider boundary and any undisclosed internals as unknown. |
 | Input | Shape or schema, units, encoding, length limits, batch behavior and handling of missing fields. |
 | Output | Shape, class order, units or score meaning, decision rule and invalid or empty output behavior. |
 | Runtime | Supported device and precision, startup resources, concurrency limits and any measured latency with workload context. |

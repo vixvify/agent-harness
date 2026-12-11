@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)][ValidateSet('base','nextjs','nestjs','express','go','python','ml-ai','fullstack-monorepo')][string]$Stack,
+    [Parameter(Mandatory)][ValidatePattern('^[a-z][a-z0-9-]*$')][string]$Stack,
     [Parameter(Mandatory)][string]$Destination,
     [switch]$IncludeWebAuth
 )
@@ -34,7 +34,7 @@ $layers = @(
     @{ Root = $source; Prefix = '' }
     @{ Root = Join-Path $base 'shared/docs'; Prefix = 'docs' }
 )
-if ($IncludeWebAuth -or $Stack -in @('nextjs', 'nestjs', 'express', 'fullstack-monorepo')) {
+if ($IncludeWebAuth -or $Stack -in @('nextjs', 'nestjs', 'express', 'elysia', 'fullstack-monorepo')) {
     $layers += @{ Root = Join-Path $base 'shared/web'; Prefix = '' }
 }
 # Discover collisions across all layers before creating the destination.

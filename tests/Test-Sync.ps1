@@ -75,6 +75,8 @@ exit 2
     $backupRoot = Join-Path $codexDir 'harness-backups'
     [IO.File]::WriteAllText($sourcePolicy, 'Original fixture policy')
     [IO.File]::WriteAllText($sourceSkill, 'Widget version one')
+    $retired = Join-Path $repo 'global/skills/widget/retired.txt'
+    [IO.File]::WriteAllText($retired, 'Existing local copy')
     [IO.File]::WriteAllText($sourceCustom, 'Customizable version one')
     [IO.File]::WriteAllText($policy, 'User prefix')
     & $install @settings
@@ -87,14 +89,17 @@ exit 2
     [IO.File]::WriteAllText($sourcePolicy, 'Revised fixture policy')
     [IO.File]::WriteAllText($sourceSkill, 'Widget version two')
     [IO.File]::WriteAllText($sourceCustom, 'Upstream alternative')
+    Remove-Item -LiteralPath $retired
     [IO.File]::WriteAllText((Join-Path $repo 'global/skills/widget/addition.txt'), 'New managed file')
 
-    & $install @settings -Update -WhatIf
+    $preview = & $install @settings -Update -WhatIf 6>&1
+    Assert-True (($preview -join ' ') -match 'Removed from repository: skills/widget/retired.txt') 'Missing retirement notice.'
     Assert-Snapshot $beforePreview (Get-InstalledSnapshot -IncludeBackups) 'Sync preview'
     & $install @settings -Update -WarningVariable syncWarnings
     Assert-True (($syncWarnings -join ' ') -match 'Conflict: skills/customized/SKILL.md') 'Expected a conflict report.'
     Assert-True ([IO.File]::ReadAllText($installedCustom) -eq 'User-owned change') 'Local edit was overwritten.'
     Assert-True ([IO.File]::ReadAllText($installedSkill) -eq 'Widget version two') 'Clean skill failed to update.'
+    Assert-True ([IO.File]::ReadAllText((Join-Path $skillDir 'widget/retired.txt')) -eq 'Existing local copy') 'Retired local file changed.'
     Assert-True (Test-Path -LiteralPath (Join-Path $skillDir 'widget/addition.txt')) 'Missing managed addition.'
     $updatedPolicy = [IO.File]::ReadAllText($policy)
     Assert-True ($updatedPolicy.StartsWith('User prefix') -and $updatedPolicy.EndsWith('User suffix') -and

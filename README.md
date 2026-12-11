@@ -83,7 +83,7 @@ Every overlay carries its own coding standards so the staged directory is usable
 
 ## Adopt a project overlay
 
-Choose the stack containing the primary application boundary. Stage-Project combines the stack with the [shared project documentation](shared/docs) into a self-contained directory. It stages the [session review skill](shared/web/.agents/skills/auth-session-review/SKILL.md) for Next.js, NestJS, Express and full-stack workspaces. Pass `-IncludeWebAuth` for a Go, Python or other service that also owns web sessions.
+Choose the stack containing the primary application boundary. Stage-Project combines the stack with the [shared project documentation](shared/docs) into a self-contained directory. It stages the [session review skill](shared/web/.agents/skills/auth-session-review/SKILL.md) for Next.js, NestJS, Express, Elysia and full-stack workspaces. Pass `-IncludeWebAuth` for a Go, Python or other service that also owns web sessions.
 
 Use the staged project instruction file to choose the relevant page. Domain rules, developer setup, known failures and ADRs have one shared source. The [ML project guide](templates/ml-ai/AGENTS.md) routes dataset work, training runs, artifact contracts and retrieval quality to their own records. Its engineer implements an assigned change and its auditor independently reviews evaluation evidence. Select a custom role only for authorized delegation. Roles inherit the parent sandbox and approval settings. [Codex subagents](https://developers.openai.com/codex/subagents)
 
@@ -93,6 +93,7 @@ Use the staged project instruction file to choose the relevant page. Domain rule
 | [nextjs](templates/nextjs/AGENTS.md) | Router, rendering boundary and freshness after a mutation |
 | [nestjs](templates/nestjs/AGENTS.md) | Bootstrap, provider ownership and request lifecycle |
 | [express](templates/express/AGENTS.md) | Router mounts, middleware order and session behavior |
+| [elysia](templates/elysia/AGENTS.md) | Plugin composition, hook scope, runtime schemas and the adapter serving real requests |
 | [go](templates/go/AGENTS.md) | Package, context, transaction and shutdown ownership |
 | [python](templates/python/AGENTS.md) | Interpreter, package entry point and installed-artifact checks |
 | [ml-ai](templates/ml-ai/AGENTS.md) | Split isolation, comparable evaluation and inference parity |

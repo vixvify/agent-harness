@@ -10,4 +10,6 @@ For generated types, identify the authoritative generation check and one runtime
 
 ## Check record to keep
 
+Connect the levels for the changed contract. Start with a producer unit assertion, exercise serialization and decoding together in an integration test and use an end-to-end flow through a real consumer when release compatibility depends on runtime wiring. Document which package owns each command.
+
 Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.

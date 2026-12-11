@@ -43,6 +43,8 @@
 
 ## Runtime, package and test isolation
 
+- Profile the affected entry point using representative input sizes before optimizing. Record throughput and peak memory for a batch job or latency percentiles for a service. If memoization is justified, bound its size and lifetime, include caller scope in private data keys, and test invalidation after an input or configuration change.
+
 - Declare runtime dependencies in the appropriate package metadata. Keep optional integrations behind their documented extras. Add new syntax only if all supported interpreter versions can parse the module.
 - Validate configuration at the entry point and pass the resolved settings explicitly. Test configuration precedence and missing keys with isolated environment fixtures.
 - Check that wheel or distribution contents include required resources and entry points. Build and import from outside the repository when changing discovery or packaging metadata.

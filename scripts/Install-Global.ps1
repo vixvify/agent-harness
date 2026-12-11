@@ -108,6 +108,18 @@ function Plan-Install {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root 'global/agents') -Filter '*.toml' -File) {
         Plan-Payload $file ('codex/agents/' + $file.Name)
     }
+    foreach ($id in ($baseline.Keys | Sort-Object)) {
+        if ($id -like 'skills/*') {
+            $sourcePath = Join-Path $root ('global/' + $id)
+        } elseif ($id -like 'codex/agents/*') {
+            $sourcePath = Join-Path $root ('global/' + $id.Substring(6))
+        } else { continue }
+        # Validate stored identifiers before treating them as paths.
+        $null = Resolve-Target $id
+        if (!(Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+            Write-Host "Removed from repository: $id. Local state preserved; review before retirement."
+        }
+    }
     $id = 'codex/config.toml'
     if (!$SkipConfig -and !$baseline.ContainsKey($id)) {
         $path = Resolve-Target $id

@@ -173,11 +173,20 @@ def validate(staged_root):
     for stack in stacks:
         for item in ("AGENTS.md", "docs/ARCHITECTURE.md", "docs/CODING_STANDARDS.md", "docs/TESTING.md"):
             require((stack / item).is_file(), f"{stack.name}: missing {item}")
+        # Shared pages are referenced by their installed paths so the same text
+        # works in a staged project. Check these code-formatted paths as well.
+        router = (stack / "AGENTS.md").read_text(encoding="utf-8")
+        for rel in re.findall(r"`(docs/[\w./-]+\.md)`", router):
+            require((stack / rel).is_file() or (ROOT / "shared" / rel).is_file(),
+                    f"{stack.name}: unresolved staged documentation path {rel}")
     if staged_root:
         projects = [p for p in staged_root.resolve().iterdir() if p.is_dir()]
         require({s.name for s in stacks} <= {p.name for p in projects}, "missing staged template")
         for project in projects:
             inventory([p for p in project.rglob("*") if p.is_file()], project)
+            router = (project / "AGENTS.md").read_text(encoding="utf-8")
+            for rel in re.findall(r"`(docs/[\w./-]+\.md)`", router):
+                require((project / rel).is_file(), f"{project.name}: missing staged document {rel}")
     print(f"PASS: {len(stacks)} template sources, {len(skills)} unique skills, "
           f"{len(agents)} unique roles, configuration TOML and local Markdown links.")
 

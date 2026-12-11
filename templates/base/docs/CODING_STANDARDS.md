@@ -41,6 +41,8 @@
 
 ## Files, configuration and operational behavior
 
+- When a cache exists, record who owns its key, permitted reuse, freshness requirement and invalidation event. Verify a cold read, a cached read and the first read after a write. For private results, include access scope in the key or avoid shared storage.
+
 - Validate required configuration and mutually exclusive options at startup. Make precedence among arguments, environment and defaults observable without printing sensitive values.
 - When replacing a complete file, write and validate a temporary file on the destination filesystem before replacing the original using supported filesystem semantics. Define behavior for an existing destination and a failed final write.
 - Bound input size, output size and concurrent work separately. A helper that accepts a stream can still consume unbounded memory if its caller collects every result in a list.

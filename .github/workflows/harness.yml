@@ -18,6 +18,8 @@ jobs:
           persist-credentials: false
       - name: Validate repository structure
         run: python tests/validate_harness.py
+      - name: Validate evaluation case inventory
+        run: python evals/run_case.py list
       - name: Test installation and staging with an offline CLI fixture
         run: ./tests/Test-Harness.ps1 -UseFixtureCli -PythonCommand (Get-Command python -CommandType Application | Select-Object -First 1).Source
       - name: Test sync and rollback with an offline CLI fixture

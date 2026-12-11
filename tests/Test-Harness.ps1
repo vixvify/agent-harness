@@ -95,7 +95,7 @@ exit 2
     foreach ($stack in $stacks) {
         $target = Join-Path $overlays $stack.Name
         $expected = (Get-FileMap $stack.FullName) + $sharedDocs
-        if ($stack.Name -in @('nextjs','nestjs','express','fullstack-monorepo')) {
+        if ($stack.Name -in @('nextjs','nestjs','express','elysia','fullstack-monorepo')) {
             $expected += $webFiles
         }
         & $stage -Stack $stack.Name -Destination $target -WhatIf

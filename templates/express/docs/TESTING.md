@@ -10,4 +10,6 @@ For session behavior, keep the same local test client across requests. Use a sep
 
 ## Check record to keep
 
+Use unit coverage for middleware-independent decisions, integration coverage for the complete middleware chain and a local end-to-end test through an actual listener when cookies, proxy behavior or streamed responses depend on transport. State whether the test uses real session storage or a substitute.
+
 Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.

@@ -10,4 +10,6 @@ For a changed save flow, check the return navigation and a fresh visit to the sa
 
 ## Check record to keep
 
+For a form, test parsing or state transitions at unit scope, action and persistence wiring at integration scope, and the submit → navigate → reload journey through an end-to-end browser check when available. Assert focus and retained input after a rejected save.
+
 Replace this guidance with a project entry using `command | working directory | prerequisites | assertion | observed result or reason skipped`. Cite a file and symbol or an observed local check for each material claim. Describe which dependencies are real, simulated or unavailable and how fixtures are reset. Record the narrow check for a changed path and the broader suite used when a shared boundary changes.
