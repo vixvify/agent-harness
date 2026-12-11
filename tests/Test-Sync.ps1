@@ -137,3 +137,5 @@ exit 2
     }
     if (Test-Path -LiteralPath $absolute) { Remove-Item -LiteralPath $absolute -Recurse -Force }
 }
+
+exit 0
